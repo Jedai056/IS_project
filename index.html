@@ -1,0 +1,1786 @@
+<!DOCTYPE html>
+<html lang="th" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>คณิตศาสตร์ ม.5 เทอม 2 | เว็บไซต์เพื่อการเรียนรู้ (สสวท.)</title>
+
+    <!-- Google Fonts: Kanit & Sarabun -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Sarabun', 'sans-serif'],
+                        heading: ['Kanit', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- KaTeX for Math Rendering -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+        h1, h2, h3, h4, h5, h6, .font-heading {
+            font-family: 'Kanit', sans-serif;
+        }
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        @keyframes floatDelayed {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(8px); }
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-float {
+            animation: floatSlow 5s ease-in-out infinite;
+        }
+        .animate-float-delayed {
+            animation: floatDelayed 6s ease-in-out infinite;
+            animation-delay: 1s;
+        }
+        .view-section {
+            display: none;
+            animation: fadeIn 0.3s ease-out forwards;
+        }
+        .view-section.active {
+            display: block;
+        }
+        .katex-display {
+            overflow-x: auto;
+            overflow-y: hidden;
+            padding: 0.4rem 0;
+            margin: 0.4rem 0 !important;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-indigo-100 selection:text-indigo-800">
+
+    <!-- ==================== NAVBAR ==================== -->
+    <header class="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- Logo -->
+                <button onclick="navigateTo('home')" class="flex items-center gap-2.5 group focus:outline-none">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 flex items-center justify-center text-white font-heading font-bold text-xl shadow-md group-hover:scale-105 transition-transform">
+                        ∑
+                    </div>
+                    <div class="text-left">
+                        <span class="block font-heading font-bold text-lg text-slate-800 leading-tight group-hover:text-indigo-600 transition-colors">คณิตศาสตร์ ม.5 เทอม 2</span>
+                        <span class="block text-xs text-slate-500 font-medium">รายวิชาเพิ่มเติม • สสวท. (Project 14)</span>
+                    </div>
+                </button>
+
+                <!-- Desktop Navigation (6 items) -->
+                <nav class="hidden md:flex items-center gap-1 lg:gap-2">
+                    <button onclick="navigateTo('home')" data-nav="home" class="nav-link px-3.5 py-2 rounded-xl font-heading text-sm font-medium transition-all">หน้าแรก</button>
+                    <button onclick="navigateTo('content')" data-nav="content" class="nav-link px-3.5 py-2 rounded-xl font-heading text-sm font-medium transition-all">เนื้อหา & ทดสอบ</button>
+                    <button onclick="navigateTo('exercises')" data-nav="exercises" class="nav-link px-3.5 py-2 rounded-xl font-heading text-sm font-medium transition-all">แบบฝึกหัด</button>
+                    <button onclick="navigateTo('quiz')" data-nav="quiz" class="nav-link px-3.5 py-2 rounded-xl font-heading text-sm font-medium transition-all">แบบทดสอบรวม</button>
+                    <button onclick="navigateTo('media')" data-nav="media" class="nav-link px-3.5 py-2 rounded-xl font-heading text-sm font-medium transition-all">สื่อการสอน & อ้างอิง</button>
+                    <button onclick="navigateTo('about')" data-nav="about" class="nav-link px-3.5 py-2 rounded-xl font-heading text-sm font-medium transition-all">เกี่ยวกับเรา</button>
+                </nav>
+
+                <!-- Mobile Hamburger Button -->
+                <button id="mobile-menu-btn" onclick="toggleMobileMenu()" class="md:hidden p-2.5 rounded-xl text-slate-600 hover:bg-slate-100 hover:text-indigo-600 focus:outline-none transition-colors" aria-label="เปิดเมนู">
+                    <svg id="hamburger-icon" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                    </svg>
+                    <svg id="close-icon" class="w-6 h-6 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Dropdown Menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-t border-slate-100 px-4 pt-2 pb-4 space-y-1 shadow-lg">
+            <button onclick="navigateTo('home')" data-nav="home" class="mobile-nav-link w-full text-left block px-4 py-3 rounded-xl font-heading text-sm font-medium">หน้าแรก</button>
+            <button onclick="navigateTo('content')" data-nav="content" class="mobile-nav-link w-full text-left block px-4 py-3 rounded-xl font-heading text-sm font-medium">เนื้อหา & ทดสอบ</button>
+            <button onclick="navigateTo('exercises')" data-nav="exercises" class="mobile-nav-link w-full text-left block px-4 py-3 rounded-xl font-heading text-sm font-medium">แบบฝึกหัด (15 ข้อ)</button>
+            <button onclick="navigateTo('quiz')" data-nav="quiz" class="mobile-nav-link w-full text-left block px-4 py-3 rounded-xl font-heading text-sm font-medium">แบบทดสอบรวม (15 ข้อ)</button>
+            <button onclick="navigateTo('media')" data-nav="media" class="mobile-nav-link w-full text-left block px-4 py-3 rounded-xl font-heading text-sm font-medium">สื่อการสอน & อ้างอิง</button>
+            <button onclick="navigateTo('tips')" data-nav="tips" class="mobile-nav-link w-full text-left block px-4 py-3 rounded-xl font-heading text-sm font-medium">เทคนิค & เคล็ดลับ</button>
+            <button onclick="navigateTo('about')" data-nav="about" class="mobile-nav-link w-full text-left block px-4 py-3 rounded-xl font-heading text-sm font-medium">เกี่ยวกับเรา</button>
+        </div>
+    </header>
+
+    <!-- ==================== MAIN CONTENT AREA ==================== -->
+    <main class="flex-grow">
+
+        <!-- =========================================================
+             VIEW 1: HOME (หน้าแรก)
+        ========================================================== -->
+        <section id="view-home" class="view-section active">
+            <!-- Hero Section -->
+            <div class="relative overflow-hidden bg-gradient-to-br from-sky-50 via-white to-indigo-50/80 border-b border-slate-200/60">
+                <div class="absolute -top-24 -right-24 w-96 h-96 bg-blue-200/30 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="absolute -bottom-24 -left-24 w-80 h-80 bg-indigo-200/30 rounded-full blur-3xl pointer-events-none"></div>
+
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 lg:py-20 relative z-10">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+                        <!-- Left Column: Text & CTA -->
+                        <div class="lg:col-span-6 space-y-6 text-center lg:text-left">
+                            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-indigo-100/80 border border-indigo-200 text-indigo-700 font-heading text-sm font-semibold shadow-sm">
+                                <span class="w-2 h-2 rounded-full bg-indigo-600 animate-pulse"></span>
+                                คณิตศาสตร์เพิ่มเติม ม.5 เทอม 2 (สสวท.)
+                            </div>
+
+                            <h1 class="font-heading text-3xl sm:text-4xl lg:text-5xl font-bold text-slate-900 leading-tight">
+                                พัฒนาเว็บไซต์<br class="hidden sm:inline">เพื่อการเรียนรู้คณิตศาสตร์
+                            </h1>
+
+                            <p class="text-base sm:text-lg text-slate-600 font-medium leading-relaxed">
+                                ครบทั้ง 3 บทเรียน 15 หัวข้อย่อย พร้อมระบบแบบทดสอบระหว่างเรียน (Checkpoint Quiz) แบบฝึกหัดเฉลยละเอียด และสื่อการสอน Project 14
+                            </p>
+
+                            <!-- Home Progress Bar -->
+                            <div class="bg-white/90 backdrop-blur-sm border border-slate-200/80 rounded-2xl p-4 shadow-sm text-left">
+                                <div class="flex items-center justify-between text-xs sm:text-sm font-heading mb-2">
+                                    <span class="font-semibold text-slate-700 flex items-center gap-1.5">
+                                        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                                        ความคืบหน้าการเรียนรวมของคุณ
+                                    </span>
+                                    <span id="home-progress-text" class="font-bold text-indigo-600">0 / 15 เช็กพอยต์ (0%)</span>
+                                </div>
+                                <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                                    <div id="home-progress-bar" class="h-full bg-gradient-to-r from-blue-500 via-indigo-500 to-emerald-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                                </div>
+                            </div>
+
+                            <div class="pt-1 flex flex-wrap justify-center lg:justify-start gap-4">
+                                <button onclick="navigateTo('content')" class="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-heading font-semibold text-base shadow-lg shadow-indigo-500/30 hover:shadow-indigo-500/40 hover:-translate-y-0.5 transition-all">
+                                    <span>เริ่มเรียนรู้กันเลย</span>
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                                    </svg>
+                                </button>
+                                <button onclick="navigateTo('quiz')" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-white text-indigo-700 border border-indigo-200 font-heading font-semibold text-base hover:bg-indigo-50 transition-all shadow-sm">
+                                    <span>ทำแบบทดสอบรวม 15 ข้อ</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Right Column: Mathematical SVG Visual -->
+                        <div class="lg:col-span-6 flex justify-center">
+                            <div class="relative w-full max-w-lg">
+                                <div class="bg-white/90 backdrop-blur-md rounded-3xl p-6 sm:p-8 shadow-xl shadow-indigo-900/5 border border-slate-200/80 relative overflow-hidden">
+                                    <svg class="w-full h-auto" viewBox="0 0 460 340" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <defs>
+                                            <pattern id="mathGrid" width="20" height="20" patternUnits="userSpaceOnUse">
+                                                <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#e2e8f0" stroke-width="0.8"/>
+                                            </pattern>
+                                            <linearGradient id="parabolaGrad" x1="0" y1="0" x2="1" y2="0">
+                                                <stop offset="0%" stop-color="#2563eb"/>
+                                                <stop offset="100%" stop-color="#4f46e5"/>
+                                            </linearGradient>
+                                        </defs>
+                                        <rect width="460" height="340" rx="16" fill="#f8fafc"/>
+                                        <rect width="460" height="340" rx="16" fill="url(#mathGrid)"/>
+
+                                        <!-- Coordinate Axes -->
+                                        <g stroke="#64748b" stroke-width="1.8">
+                                            <line x1="140" y1="30" x2="140" y2="250"/>
+                                            <polygon points="140,22 135,34 145,34" fill="#64748b"/>
+                                            <line x1="30" y1="210" x2="260" y2="210"/>
+                                            <polygon points="268,210 256,205 256,215" fill="#64748b"/>
+                                        </g>
+                                        <text x="148" y="38" fill="#475569" font-family="Kanit, sans-serif" font-size="13" font-weight="600">y</text>
+                                        <text x="255" y="230" fill="#475569" font-family="Kanit, sans-serif" font-size="13" font-weight="600">x</text>
+
+                                        <!-- Parabola Curve y = ax^2 + bx + c -->
+                                        <path d="M 55 65 Q 140 315 225 65" stroke="url(#parabolaGrad)" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+                                        <circle cx="140" cy="190" r="5" fill="#4f46e5" stroke="#ffffff" stroke-width="2"/>
+                                        <rect x="42" y="258" width="165" height="32" rx="10" fill="#eef2ff" stroke="#c7d2fe" stroke-width="1"/>
+                                        <text x="124" y="279" text-anchor="middle" fill="#3730a3" font-family="Kanit, sans-serif" font-size="13" font-weight="600">y = ax² + bx + c</text>
+
+                                        <!-- Right Triangle a^2 + b^2 = c^2 -->
+                                        <g transform="translate(275, 115)">
+                                            <polygon points="15,120 15,20 145,120" fill="#dbeafe" fill-opacity="0.65" stroke="#2563eb" stroke-width="2.5" stroke-linejoin="round"/>
+                                            <polyline points="15,104 31,104 31,120" fill="none" stroke="#2563eb" stroke-width="2"/>
+                                            <text x="2" y="75" fill="#1e40af" font-family="Kanit, sans-serif" font-size="15" font-weight="700">a</text>
+                                            <text x="76" y="140" fill="#1e40af" font-family="Kanit, sans-serif" font-size="15" font-weight="700">b</text>
+                                            <text x="86" y="62" fill="#4f46e5" font-family="Kanit, sans-serif" font-size="15" font-weight="700">c</text>
+                                            <rect x="10" y="152" width="142" height="30" rx="10" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1"/>
+                                            <text x="81" y="172" text-anchor="middle" fill="#1d4ed8" font-family="Kanit, sans-serif" font-size="13" font-weight="600">a² + b² = c²</text>
+                                        </g>
+
+                                        <!-- Floating Pi Symbol -->
+                                        <g class="animate-float">
+                                            <circle cx="385" cy="58" r="28" fill="#4f46e5" fill-opacity="0.1" stroke="#6366f1" stroke-width="1.5" stroke-dasharray="4 3"/>
+                                            <text x="385" y="68" text-anchor="middle" fill="#4f46e5" font-family="serif" font-size="32" font-weight="bold">π</text>
+                                        </g>
+                                    </svg>
+                                </div>
+
+                                <!-- Floating Badge Card -->
+                                <div class="animate-float-delayed absolute -bottom-5 left-1/2 -translate-x-1/2 sm:left-auto sm:translate-x-0 sm:-right-4 bg-white rounded-2xl px-5 py-3 shadow-xl border border-indigo-100 flex items-center gap-3">
+                                    <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-heading font-bold text-lg shadow-sm">
+                                        M.5
+                                    </div>
+                                    <div>
+                                        <p class="font-heading font-bold text-slate-800 text-sm">Mathematics M.5 Term 2</p>
+                                        <p class="text-xs text-slate-500">3 บทเรียน • 15 หัวข้อย่อย • 32 คลิป สสวท.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section: 6 Main Menu Cards (3x2 Grid) -->
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+                <div class="text-center max-w-2xl mx-auto mb-12">
+                    <span class="text-indigo-600 font-heading font-semibold text-sm tracking-wider uppercase">Learning Hub</span>
+                    <h2 class="font-heading text-3xl sm:text-4xl font-bold text-slate-900 mt-1">เมนูการเรียนรู้หลัก</h2>
+                    <p class="text-slate-600 mt-3">เลือกหมวดหมู่ที่ต้องการศึกษา ครบทั้งเนื้อหาเจาะลึก แบบฝึกหัด แบบทดสอบ และสูตรลัด</p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Card 1: เนื้อหา & ทดสอบ -->
+                    <button onclick="navigateTo('content')" class="group text-left bg-white rounded-3xl p-7 border border-slate-200/80 shadow-sm hover:shadow-xl hover:shadow-blue-900/5 hover:border-blue-300 hover:-translate-y-1 transition-all duration-300">
+                        <div class="w-14 h-14 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center mb-5 group-hover:bg-blue-600 group-hover:text-white transition-colors">
+                            <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+                        </div>
+                        <h3 class="font-heading text-xl font-bold text-slate-800 group-hover:text-blue-600 transition-colors">เนื้อหา & ทดสอบระหว่างเรียน</h3>
+                        <p class="text-slate-600 mt-2 text-sm leading-relaxed">เรียนครบ 3 บท 15 หัวข้อย่อย พร้อมตารางช่วยจำและแบบทดสอบเช็กพอยต์ทันที</p>
+                    </button>
+
+                    <!-- Card 2: แบบฝึกหัด -->
+                    <button onclick="navigateTo('exercises')" class="group text-left bg-white rounded-3xl p-7 border border-slate-200/80 shadow-sm hover:shadow-xl hover:shadow-indigo-900/5 hover:border-indigo-300 hover:-translate-y-1 transition-all duration-300">
+                        <div class="w-14 h-14 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mb-5 group-hover:bg-indigo-600 group-hover:text-white transition-colors">
+                            <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                        </div>
+                        <h3 class="font-heading text-xl font-bold text-slate-800 group-hover:text-indigo-600 transition-colors">แบบฝึกหัด (15 ข้อ)</h3>
+                        <p class="text-slate-600 mt-2 text-sm leading-relaxed">ฝึกทำโจทย์แยกบทและระดับความยาก พร้อมวิธีทำละเอียดทีละขั้นตอน</p>
+                    </button>
+
+                    <!-- Card 3: แบบทดสอบรวม -->
+                    <button onclick="navigateTo('quiz')" class="group text-left bg-white rounded-3xl p-7 border border-slate-200/80 shadow-sm hover:shadow-xl hover:shadow-sky-900/5 hover:border-sky-300 hover:-translate-y-1 transition-all duration-300">
+                        <div class="w-14 h-14 rounded-2xl bg-sky-50 text-sky-600 flex items-center justify-center mb-5 group-hover:bg-sky-600 group-hover:text-white transition-colors">
+                            <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        </div>
+                        <h3 class="font-heading text-xl font-bold text-slate-800 group-hover:text-sky-600 transition-colors">แบบทดสอบรวม (15 ข้อ)</h3>
+                        <p class="text-slate-600 mt-2 text-sm leading-relaxed">ประเมินความเข้าใจคละทั้ง 3 บท ตรวจคะแนนทันทีพร้อมเฉลยละเอียดทุกข้อ</p>
+                    </button>
+
+                    <!-- Card 4: สื่อการสอน & อ้างอิง -->
+                    <button onclick="navigateTo('media')" class="group text-left bg-white rounded-3xl p-7 border border-slate-200/80 shadow-sm hover:shadow-xl hover:shadow-violet-900/5 hover:border-violet-300 hover:-translate-y-1 transition-all duration-300">
+                        <div class="w-14 h-14 rounded-2xl bg-violet-50 text-violet-600 flex items-center justify-center mb-5 group-hover:bg-violet-600 group-hover:text-white transition-colors">
+                            <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        </div>
+                        <h3 class="font-heading text-xl font-bold text-slate-800 group-hover:text-violet-600 transition-colors">สื่อการสอน & แหล่งอ้างอิง</h3>
+                        <p class="text-slate-600 mt-2 text-sm leading-relaxed">รายการวิดีโอ Project 14 ครบ 32 ตอน และลิงก์แหล่งเรียนรู้ภายนอก</p>
+                    </button>
+
+                    <!-- Card 5: เทคนิค & เคล็ดลับ -->
+                    <button onclick="navigateTo('tips')" class="group text-left bg-white rounded-3xl p-7 border border-slate-200/80 shadow-sm hover:shadow-xl hover:shadow-amber-900/5 hover:border-amber-300 hover:-translate-y-1 transition-all duration-300">
+                        <div class="w-14 h-14 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center mb-5 group-hover:bg-amber-500 group-hover:text-white transition-colors">
+                            <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
+                        </div>
+                        <h3 class="font-heading text-xl font-bold text-slate-800 group-hover:text-amber-600 transition-colors">เทคนิค & เคล็ดลับ (Cheat Sheet)</h3>
+                        <p class="text-slate-600 mt-2 text-sm leading-relaxed">แผ่นสรุปสูตรครบ 3 บท และวิธีลัดที่ช่วยให้ทำข้อสอบได้เร็วขึ้น</p>
+                    </button>
+
+                    <!-- Card 6: เกี่ยวกับเรา -->
+                    <button onclick="navigateTo('about')" class="group text-left bg-white rounded-3xl p-7 border border-slate-200/80 shadow-sm hover:shadow-xl hover:shadow-teal-900/5 hover:border-teal-300 hover:-translate-y-1 transition-all duration-300">
+                        <div class="w-14 h-14 rounded-2xl bg-teal-50 text-teal-600 flex items-center justify-center mb-5 group-hover:bg-teal-600 group-hover:text-white transition-colors">
+                            <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                        </div>
+                        <h3 class="font-heading text-xl font-bold text-slate-800 group-hover:text-teal-600 transition-colors">เกี่ยวกับเรา</h3>
+                        <p class="text-slate-600 mt-2 text-sm leading-relaxed">วัตถุประสงค์โครงงาน ข้อมูลผู้จัดทำ และแหล่งอ้างอิงหลักสูตร</p>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             VIEW 2: INTERACTIVE LEARN & CHECKPOINT (3 บท 15 หัวข้อย่อย)
+        ========================================================== -->
+        <section id="view-content" class="view-section max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+            <div class="mb-6">
+                <span class="inline-block px-3 py-1 rounded-full bg-blue-100 text-blue-700 font-heading text-xs font-semibold mb-2">Interactive Learn & Checkpoint • 15 หัวข้อย่อย</span>
+                <h2 class="font-heading text-3xl font-bold text-slate-900">เนื้อหา & แบบทดสอบระหว่างเรียน</h2>
+                <p class="text-slate-600 mt-1">ศึกษาสรุปเนื้อหาฝั่งซ้าย แล้วทำแบบทดสอบเช็กพอยต์ฝั่งขวาได้ทันที ระบบจะบันทึกความคืบหน้าให้อัตโนมัติ</p>
+            </div>
+
+            <!-- Learning Progress Tracker -->
+            <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm mb-8">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-3">
+                    <div>
+                        <h3 class="font-heading font-bold text-slate-800 text-base sm:text-lg flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                            ความคืบหน้าการเรียน (Learning Progress)
+                        </h3>
+                        <p id="progress-status-text" class="text-sm text-slate-600 mt-0.5">ผ่านแล้ว 0 / 15 เช็กพอยต์ (0%)</p>
+                    </div>
+                    <button onclick="resetProgress()" class="self-start sm:self-auto px-4 py-2 rounded-xl bg-slate-100 hover:bg-rose-50 hover:text-rose-600 text-slate-600 font-heading text-xs font-semibold transition-colors">
+                        รีเซ็ตความคืบหน้า
+                    </button>
+                </div>
+                <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+                    <div id="progress-bar-fill" class="h-full bg-gradient-to-r from-blue-500 via-indigo-500 to-emerald-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- Chapter Tabs with Completion Badges -->
+            <div class="flex flex-wrap gap-3 mb-5">
+                <button onclick="switchChapter(1)" id="tab-ch1" class="chapter-tab px-5 py-3 rounded-2xl font-heading font-semibold text-sm transition-all shadow-sm flex items-center gap-2">
+                    <span>บทที่ 1 จำนวนเชิงซ้อน</span>
+                    <span id="badge-ch1" class="px-2 py-0.5 rounded-full text-xs">0/5</span>
+                </button>
+                <button onclick="switchChapter(2)" id="tab-ch2" class="chapter-tab px-5 py-3 rounded-2xl font-heading font-semibold text-sm transition-all shadow-sm flex items-center gap-2">
+                    <span>บทที่ 2 หลักการนับเบื้องต้น</span>
+                    <span id="badge-ch2" class="px-2 py-0.5 rounded-full text-xs">0/5</span>
+                </button>
+                <button onclick="switchChapter(3)" id="tab-ch3" class="chapter-tab px-5 py-3 rounded-2xl font-heading font-semibold text-sm transition-all shadow-sm flex items-center gap-2">
+                    <span>บทที่ 3 ความน่าจะเป็น</span>
+                    <span id="badge-ch3" class="px-2 py-0.5 rounded-full text-xs">0/5</span>
+                </button>
+            </div>
+
+            <!-- Quick Jump Pills -->
+            <div id="quick-jump-pills" class="flex flex-wrap items-center gap-2 mb-8 bg-slate-100/80 p-3 rounded-2xl border border-slate-200/70"></div>
+
+            <!-- Dynamic 2-Column Learn & Checkpoint Container -->
+            <div id="learn-checkpoint-container" class="space-y-8"></div>
+        </section>
+
+        <!-- =========================================================
+             VIEW 3: EXERCISES (แบบฝึกหัด 15 ข้อ แยกระดับความยาก)
+        ========================================================== -->
+        <section id="view-exercises" class="view-section max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+            <div class="mb-8">
+                <span class="inline-block px-3 py-1 rounded-full bg-indigo-100 text-indigo-700 font-heading text-xs font-semibold mb-2">Step-by-Step Practice</span>
+                <h2 class="font-heading text-3xl font-bold text-slate-900">แบบฝึกหัดพร้อมเฉลยละเอียด (15 ข้อ)</h2>
+                <p class="text-slate-600 mt-1">ฝึกทำโจทย์แยกตามบทเรียนและระดับความยาก ลองคิดด้วยตัวเองก่อนแล้วกดปุ่มเพื่อดูขั้นตอนวิธีทำ</p>
+            </div>
+
+            <!-- Filter Buttons -->
+            <div class="flex flex-wrap gap-2 mb-8">
+                <button onclick="filterExercises('all')" id="ex-filter-all" class="ex-filter-btn px-4 py-2 rounded-xl font-heading text-sm font-semibold transition-all">ทั้งหมด (15 ข้อ)</button>
+                <button onclick="filterExercises(1)" id="ex-filter-1" class="ex-filter-btn px-4 py-2 rounded-xl font-heading text-sm font-semibold transition-all">บทที่ 1 จำนวนเชิงซ้อน (5)</button>
+                <button onclick="filterExercises(2)" id="ex-filter-2" class="ex-filter-btn px-4 py-2 rounded-xl font-heading text-sm font-semibold transition-all">บทที่ 2 หลักการนับ (5)</button>
+                <button onclick="filterExercises(3)" id="ex-filter-3" class="ex-filter-btn px-4 py-2 rounded-xl font-heading text-sm font-semibold transition-all">บทที่ 3 ความน่าจะเป็น (5)</button>
+            </div>
+
+            <div id="exercises-list" class="space-y-5"></div>
+        </section>
+
+        <!-- =========================================================
+             VIEW 4: FINAL QUIZ (แบบทดสอบรวม 15 ข้อ)
+        ========================================================== -->
+        <section id="view-quiz" class="view-section max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+            <div class="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <div>
+                    <span class="inline-block px-3 py-1 rounded-full bg-sky-100 text-sky-700 font-heading text-xs font-semibold mb-2">Final Assessment</span>
+                    <h2 class="font-heading text-3xl font-bold text-slate-900">แบบทดสอบรวม (15 ข้อ)</h2>
+                    <p class="text-slate-600 mt-1">คละเนื้อหาครบทั้ง 3 บท เลือกคำตอบที่ถูกต้องที่สุดแล้วกดส่งเพื่อตรวจคะแนน</p>
+                </div>
+                <div class="flex items-center gap-3 self-start sm:self-auto">
+                    <span id="quiz-counter-badge" class="px-3.5 py-2 rounded-xl bg-indigo-50 text-indigo-700 font-heading text-sm font-semibold border border-indigo-100">ตอบแล้ว 0 / 15 ข้อ</span>
+                    <button onclick="resetQuiz()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-heading text-sm font-semibold transition-colors">
+                        เริ่มทำใหม่
+                    </button>
+                </div>
+            </div>
+
+            <!-- Quiz Score Banner -->
+            <div id="quiz-result-banner" class="hidden mb-8 rounded-3xl p-6 sm:p-8 bg-gradient-to-r from-indigo-600 to-blue-600 text-white shadow-lg">
+                <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div>
+                        <p class="font-heading text-sm uppercase tracking-wider text-indigo-100">สรุปผลคะแนนของคุณ</p>
+                        <h3 id="quiz-score-text" class="font-heading text-3xl sm:text-4xl font-bold mt-1">0 / 15 คะแนน</h3>
+                        <p id="quiz-feedback-text" class="text-indigo-100 mt-1 text-sm"></p>
+                    </div>
+                    <button onclick="resetQuiz()" class="px-6 py-3 rounded-2xl bg-white text-indigo-700 font-heading font-semibold text-sm hover:bg-indigo-50 transition-colors shadow-sm">
+                        ทำแบบทดสอบอีกครั้ง
+                    </button>
+                </div>
+            </div>
+
+            <!-- Validation Warning Box -->
+            <div id="quiz-warning" class="hidden mb-6 p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-800 text-sm font-medium flex items-center gap-3">
+                <svg class="w-5 h-5 shrink-0 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                <span id="quiz-warning-text">กรุณาตอบคำถามให้ครบทุกข้อก่อนส่งคำตอบ</span>
+            </div>
+
+            <div id="quiz-container" class="space-y-6"></div>
+
+            <div id="quiz-submit-wrap" class="mt-8 text-center">
+                <button onclick="submitQuiz()" class="px-8 py-4 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-heading font-semibold text-base shadow-lg shadow-indigo-500/25 hover:shadow-indigo-500/40 hover:-translate-y-0.5 transition-all">
+                    ส่งคำตอบและตรวจคะแนน
+                </button>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             VIEW 5: MEDIA & REFERENCES (วิดีโอ Project 14 ครบ 32 ตอน + อ้างอิง)
+        ========================================================== -->
+        <section id="view-media" class="view-section max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+                <div>
+                    <span class="inline-block px-3 py-1 rounded-full bg-violet-100 text-violet-700 font-heading text-xs font-semibold mb-2">Project 14 (สสวท.) • ครบ 32 ตอน</span>
+                    <h2 class="font-heading text-3xl font-bold text-slate-900">สื่อการสอน & แหล่งอ้างอิง</h2>
+                    <p class="text-slate-600 mt-1">รายการวิดีโอ สสวท. Project 14 ครบทั้ง 3 บท พร้อมลิงก์แหล่งเรียนรู้ภาษาไทยที่น่าเชื่อถือ</p>
+                </div>
+                <a href="https://proj14.ipst.ac.th/m4-6-math-adv/m5-math-adv-book2/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-heading font-semibold text-sm shadow-md transition-colors self-start md:self-auto">
+                    <span>เปิดดูวิดีโอที่เว็บ Project 14</span>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                </a>
+            </div>
+
+            <!-- External Reference Websites Grid -->
+            <div class="mb-10">
+                <h3 class="font-heading text-xl font-bold text-slate-800 mb-4">แหล่งอ้างอิงและเว็บไซต์แนะนำสำหรับทบทวนเพิ่มเติม</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                    <a href="https://proj14.ipst.ac.th/m4-6-math-adv/m5-math-adv-book2/" target="_blank" rel="noopener noreferrer" class="group bg-white rounded-2xl p-5 border border-slate-200 hover:border-blue-400 hover:shadow-md transition-all flex flex-col justify-between">
+                        <div>
+                            <span class="inline-block px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 font-heading text-xs font-semibold mb-2">หลักสูตรแกนกลาง</span>
+                            <h4 class="font-heading font-bold text-slate-800 group-hover:text-blue-600 transition-colors">สสวท. Project 14 (ม.5 เล่ม 2)</h4>
+                            <p class="text-sm text-slate-600 mt-1.5">วิดีโอสอนครบทุกบทตามหนังสือเรียน สสวท. อธิบายนิยามและพิสูจน์สูตรอย่างละเอียด</p>
+                        </div>
+                        <span class="text-xs font-heading font-semibold text-blue-600 mt-4 inline-flex items-center gap-1">เยี่ยมชมเว็บไซต์ ↗</span>
+                    </a>
+
+                    <a href="https://panyasociety.com/pages/summary-math-502-complex-number/" target="_blank" rel="noopener noreferrer" class="group bg-white rounded-2xl p-5 border border-slate-200 hover:border-indigo-400 hover:shadow-md transition-all flex flex-col justify-between">
+                        <div>
+                            <span class="inline-block px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 font-heading text-xs font-semibold mb-2">สรุปบทที่ 1</span>
+                            <h4 class="font-heading font-bold text-slate-800 group-hover:text-indigo-600 transition-colors">Panya Society — จำนวนเชิงซ้อน</h4>
+                            <p class="text-sm text-slate-600 mt-1.5">สรุปเนื้อหาจำนวนเชิงซ้อน การดำเนินการ สังยุค ค่าสัมบูรณ์ และรูปเชิงขั้วแบบอ่านง่าย</p>
+                        </div>
+                        <span class="text-xs font-heading font-semibold text-indigo-600 mt-4 inline-flex items-center gap-1">เยี่ยมชมเว็บไซต์ ↗</span>
+                    </a>
+
+                    <a href="https://panyasociety.com/pages/summary-math-502-counting/" target="_blank" rel="noopener noreferrer" class="group bg-white rounded-2xl p-5 border border-slate-200 hover:border-indigo-400 hover:shadow-md transition-all flex flex-col justify-between">
+                        <div>
+                            <span class="inline-block px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 font-heading text-xs font-semibold mb-2">สรุปบทที่ 2</span>
+                            <h4 class="font-heading font-bold text-slate-800 group-hover:text-indigo-600 transition-colors">Panya Society — หลักการนับเบื้องต้น</h4>
+                            <p class="text-sm text-slate-600 mt-1.5">สรุปการเรียงสับเปลี่ยนเชิงเส้น วงกลม การจัดหมู่ และทฤษฎีบททวินามพร้อมตัวอย่าง</p>
+                        </div>
+                        <span class="text-xs font-heading font-semibold text-indigo-600 mt-4 inline-flex items-center gap-1">เยี่ยมชมเว็บไซต์ ↗</span>
+                    </a>
+
+                    <a href="https://www.ondemand.in.th/m5-2-math-formular/" target="_blank" rel="noopener noreferrer" class="group bg-white rounded-2xl p-5 border border-slate-200 hover:border-sky-400 hover:shadow-md transition-all flex flex-col justify-between">
+                        <div>
+                            <span class="inline-block px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 font-heading text-xs font-semibold mb-2">รวมสูตรและเทคนิค</span>
+                            <h4 class="font-heading font-bold text-slate-800 group-hover:text-sky-600 transition-colors">OnDemand — รวมสูตรคณิต ม.5 เทอม 2</h4>
+                            <p class="text-sm text-slate-600 mt-1.5">เด่นเรื่องสรุปสูตรลัด เทคนิคการคำนวณสังยุค-ค่าสัมบูรณ์ และแนวข้อสอบเข้ามหาวิทยาลัย</p>
+                        </div>
+                        <span class="text-xs font-heading font-semibold text-sky-600 mt-4 inline-flex items-center gap-1">เยี่ยมชมเว็บไซต์ ↗</span>
+                    </a>
+
+                    <a href="https://rathcenter.com/old-web/Sheet/Complx.pdf" target="_blank" rel="noopener noreferrer" class="group bg-white rounded-2xl p-5 border border-slate-200 hover:border-violet-400 hover:shadow-md transition-all flex flex-col justify-between">
+                        <div>
+                            <span class="inline-block px-2.5 py-1 rounded-lg bg-violet-50 text-violet-700 font-heading text-xs font-semibold mb-2">เอกสาร PDF</span>
+                            <h4 class="font-heading font-bold text-slate-800 group-hover:text-violet-600 transition-colors">RATH Center — ชีทสรุปจำนวนเชิงซ้อน</h4>
+                            <p class="text-sm text-slate-600 mt-1.5">ไฟล์ PDF สรุปสูตรและแบบฝึกหัดเข้มข้น เหมาะสำหรับดาวน์โหลดไว้อ่านทบทวน</p>
+                        </div>
+                        <span class="text-xs font-heading font-semibold text-violet-600 mt-4 inline-flex items-center gap-1">เปิดเอกสาร PDF ↗</span>
+                    </a>
+
+                    <a href="https://www.webythebrain.com/article/probability-m5" target="_blank" rel="noopener noreferrer" class="group bg-white rounded-2xl p-5 border border-slate-200 hover:border-teal-400 hover:shadow-md transition-all flex flex-col justify-between">
+                        <div>
+                            <span class="inline-block px-2.5 py-1 rounded-lg bg-teal-50 text-teal-700 font-heading text-xs font-semibold mb-2">สรุปบทที่ 2-3</span>
+                            <h4 class="font-heading font-bold text-slate-800 group-hover:text-teal-600 transition-colors">WE BY THE BRAIN — ความน่าจะเป็น ม.5</h4>
+                            <p class="text-sm text-slate-600 mt-1.5">อธิบายหลักการนับ ปริภูมิตัวอย่าง และกฎความน่าจะเป็นด้วยภาษาที่เข้าใจง่าย</p>
+                        </div>
+                        <span class="text-xs font-heading font-semibold text-teal-600 mt-4 inline-flex items-center gap-1">เยี่ยมชมเว็บไซต์ ↗</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Project 14 Video List (3 Chapters = 32 Episodes) -->
+            <h3 class="font-heading text-xl font-bold text-slate-800 mb-4">รายการวิดีโอ Project 14 (ครบทั้ง 32 ตอน)</h3>
+            <div id="media-episodes-container" class="grid grid-cols-1 lg:grid-cols-3 gap-6"></div>
+        </section>
+
+        <!-- =========================================================
+             VIEW 6: TIPS & CHEAT SHEET (เทคนิค & แผ่นสรุปสูตร)
+        ========================================================== -->
+        <section id="view-tips" class="view-section max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+            <div class="mb-8">
+                <span class="inline-block px-3 py-1 rounded-full bg-amber-100 text-amber-700 font-heading text-xs font-semibold mb-2">Fast Math Strategies & Cheat Sheet</span>
+                <h2 class="font-heading text-3xl font-bold text-slate-900">เทคนิคทำโจทย์เร็ว & แผ่นสรุปสูตร</h2>
+                <p class="text-slate-600 mt-1">รวมสูตรสำคัญครบ 3 บท และวิธีลัดที่ช่วยให้เก็บคะแนนได้ไวขึ้นและลดความผิดพลาดในห้องสอบ</p>
+            </div>
+
+            <!-- Formula Cheat Sheet Box -->
+            <div class="bg-gradient-to-br from-slate-900 to-indigo-950 text-white rounded-3xl p-6 sm:p-8 mb-8 shadow-xl">
+                <div class="flex items-center gap-3 mb-5">
+                    <div class="w-10 h-10 rounded-xl bg-indigo-500/30 border border-indigo-400/40 flex items-center justify-center text-indigo-200 font-heading font-bold">★</div>
+                    <div>
+                        <h3 class="font-heading text-xl font-bold">แผ่นสรุปสูตรสำคัญ ม.5 เทอม 2 (Cheat Sheet)</h3>
+                        <p class="text-indigo-200 text-xs">ทบทวนด่วนก่อนเข้าห้องสอบ ครบทั้ง 3 บทเรียน</p>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-5 text-sm">
+                    <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-4 border border-white/10 space-y-2">
+                        <h4 class="font-heading font-semibold text-sky-300">บทที่ 1 จำนวนเชิงซ้อน</h4>
+                        <p>• $i^2 = -1$, $|a+bi| = \sqrt{a^2+b^2}$</p>
+                        <p>• $z^{-1} = \frac{\bar{z}}{|z|^2}$, $z\bar{z} = |z|^2$</p>
+                        <p>• $z = r(\cos\theta + i\sin\theta)$</p>
+                        <p>• $z^n = r^n(\cos n\theta + i\sin n\theta)$</p>
+                        <p>• รากที่ $n$: $r^{1/n}\text{cis}\left(\frac{\theta+360^\circ k}{n}\right)$</p>
+                    </div>
+                    <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-4 border border-white/10 space-y-2">
+                        <h4 class="font-heading font-semibold text-sky-300">บทที่ 2 หลักการนับเบื้องต้น</h4>
+                        <p>• $P_{n,r} = \frac{n!}{(n-r)!}$ (เน้นลำดับ)</p>
+                        <p>• เรียงของซ้ำ $= \frac{n!}{n_1!n_2!\cdots n_k!}$</p>
+                        <p>• วงกลม 2D $= (n-1)!$, 3D $= \frac{(n-1)!}{2}$</p>
+                        <p>• $C_{n,r} = \binom{n}{r} = \frac{n!}{(n-r)!r!}$</p>
+                        <p>• $T_{r+1} = \binom{n}{r}a^{n-r}b^r$</p>
+                    </div>
+                    <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-4 border border-white/10 space-y-2">
+                        <h4 class="font-heading font-semibold text-sky-300">บทที่ 3 ความน่าจะเป็น</h4>
+                        <p>• $P(E) = \frac{n(E)}{n(S)}$, $0 \le P(E) \le 1$</p>
+                        <p>• $P(A \cup B) = P(A)+P(B)-P(A \cap B)$</p>
+                        <p>• $P(A') = 1 - P(A)$</p>
+                        <p>• $P(A|B) = \frac{P(A \cap B)}{P(B)}$</p>
+                        <p>• อิสระต่อกัน $\iff P(A \cap B) = P(A)P(B)$</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Tip 1 -->
+                <div class="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200 shadow-sm">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-xl bg-blue-50 text-blue-700 font-heading text-xs font-bold mb-3">เทคนิคที่ 1 • จำนวนเชิงซ้อน</div>
+                    <h3 class="font-heading text-xl font-bold text-slate-800 mb-3">วงจรหาร 4 ของ $i^n$ และสูตรลัด $(1\pm i)^2$</h3>
+                    <p class="text-sm text-slate-700 leading-relaxed mb-3">
+                        ไม่ต้องเสียเวลาหารเลขยาวๆ แค่ดู <strong>2 หลักสุดท้าย</strong> ของเลขชี้กำลังแล้วหารด้วย 4 (เพราะ 100 หารด้วย 4 ลงตัวเสมอ)
+                    </p>
+                    <div class="bg-blue-50/70 rounded-2xl p-4 text-sm text-slate-800 space-y-1.5">
+                        <p>• <strong>ผลบวก 4 ตัวติดกัน:</strong> $i^n + i^{n+1} + i^{n+2} + i^{n+3} = \mathbf{0}$ เสมอ</p>
+                        <p>• <strong>สูตรลัดยกกำลัง:</strong> $(1+i)^2 = 2i$ และ $(1-i)^2 = -2i$</p>
+                        <p>• <strong>สูตรลัดหาร:</strong> $\frac{1+i}{1-i} = i$ และ $\frac{1-i}{1+i} = -i$</p>
+                    </div>
+                </div>
+
+                <!-- Tip 2 -->
+                <div class="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200 shadow-sm">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-xl bg-indigo-50 text-indigo-700 font-heading text-xs font-bold mb-3">เทคนิคที่ 2 • หลักการนับ</div>
+                    <h3 class="font-heading text-xl font-bold text-slate-800 mb-3">แยกให้ออก: เรียงสับเปลี่ยน ($P$) vs จัดหมู่ ($C$)</h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-100 text-slate-700 font-heading">
+                                    <th class="p-2.5 rounded-tl-xl">หัวข้อ</th>
+                                    <th class="p-2.5">เรียงสับเปลี่ยน ($P_{n,r}$)</th>
+                                    <th class="p-2.5 rounded-tr-xl">จัดหมู่ ($C_{n,r}$)</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100 text-slate-700">
+                                <tr>
+                                    <td class="p-2.5 font-semibold">ลำดับ</td>
+                                    <td class="p-2.5 text-indigo-700 font-medium">สำคัญ (สลับที่แล้วต่าง)</td>
+                                    <td class="p-2.5 text-teal-700 font-medium">ไม่สำคัญ (แค่เลือกมา)</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-2.5 font-semibold">คำใบ้</td>
+                                    <td class="p-2.5">ยืนแถว, รหัสผ่าน, ตำแหน่งประธาน/รอง</td>
+                                    <td class="p-2.5">คณะกรรมการ, จับมือ, หยิบไพ่, เลือกทีม</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Tip 3 -->
+                <div class="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200 shadow-sm">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-xl bg-amber-50 text-amber-700 font-heading text-xs font-bold mb-3">เทคนิคที่ 3 • หลักการนับ</div>
+                    <h3 class="font-heading text-xl font-bold text-slate-800 mb-3">เทคนิค "มัดรวม" และ "แทรกช่อง"</h3>
+                    <ul class="text-sm text-slate-700 space-y-2.5 leading-relaxed">
+                        <li>• <strong>อยู่ติดกัน (มัดรวม):</strong> มัดกลุ่มที่ต้องติดกันเป็น 1 ก้อนใหญ่ $\rightarrow$ เรียงก้อนทั้งหมด $\rightarrow$ คูณด้วยวิธีสลับกันเองในมัด</li>
+                        <li>• <strong>ไม่ติดกัน (แทรกช่อง):</strong> นำกลุ่มที่ไม่มีเงื่อนไขมาเรียงก่อน $\rightarrow$ นับช่องว่างระหว่างกลางและหัว-ท้าย $\rightarrow$ นำกลุ่มที่ห้ามติดกันไปลงในช่องว่าง</li>
+                    </ul>
+                </div>
+
+                <!-- Tip 4 -->
+                <div class="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200 shadow-sm">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-xl bg-teal-50 text-teal-700 font-heading text-xs font-bold mb-3">เทคนิคที่ 4 • ความน่าจะเป็น</div>
+                    <h3 class="font-heading text-xl font-bold text-slate-800 mb-3">เจอคำว่า "อย่างน้อย 1" ให้คิดแบบตรงข้าม!</h3>
+                    <p class="text-sm text-slate-700 leading-relaxed mb-3">
+                        เมื่อโจทย์ถามหาความน่าจะเป็นที่จะเกิดเหตุการณ์ <strong>"อย่างน้อย 1 ครั้ง/ชิ้น"</strong> ให้ใช้สูตรเหตุการณ์เติมเต็มจะเร็วกว่าแยกกรณีมาก:
+                    </p>
+                    <div class="bg-teal-50/70 rounded-2xl p-4 text-center text-teal-900 font-semibold">
+                        $$P(\text{อย่างน้อย } 1) = 1 - P(\text{ไม่เกิดเลยแม้แต่ชิ้นเดียว})$$
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             VIEW 7: ABOUT US (เกี่ยวกับเรา)
+        ========================================================== -->
+        <section id="view-about" class="view-section max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+            <div class="bg-white rounded-3xl p-8 sm:p-10 border border-slate-200 shadow-sm space-y-8">
+                <div class="text-center border-b border-slate-100 pb-6">
+                    <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white flex items-center justify-center font-heading font-bold text-3xl shadow-md mb-4">
+                        ∑
+                    </div>
+                    <h2 class="font-heading text-3xl font-bold text-slate-900">เกี่ยวกับเว็บไซต์นี้</h2>
+                    <p class="text-slate-600 mt-2">โครงการพัฒนาเว็บไซต์เพื่อการเรียนรู้ รายวิชาคณิตศาสตร์เพิ่มเติม ชั้นมัธยมศึกษาปีที่ 5 ภาคเรียนที่ 2</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="bg-slate-50 rounded-2xl p-6 border border-slate-200/70">
+                        <h3 class="font-heading font-bold text-slate-800 text-lg mb-3">วัตถุประสงค์ของการจัดทำ</h3>
+                        <ul class="text-sm text-slate-700 space-y-2 leading-relaxed">
+                            <li>1. รวบรวมและสรุปเนื้อหาคณิตศาสตร์ ม.5 เทอม 2 ให้ครบถ้วน เจาะลึก และเข้าใจง่าย</li>
+                            <li>2. ส่งเสริมการเรียนรู้แบบโต้ตอบผ่านแบบทดสอบระหว่างเรียน (Checkpoint Quiz) และแบบฝึกหัดเฉลยละเอียด</li>
+                            <li>3. บูรณาการเทคโนโลยีเว็บเพื่อการศึกษาเข้ากับรายวิชาคณิตศาสตร์</li>
+                        </ul>
+                    </div>
+
+                    <div class="bg-slate-50 rounded-2xl p-6 border border-slate-200/70">
+                        <h3 class="font-heading font-bold text-slate-800 text-lg mb-3">ข้อมูลผู้จัดทำ / ช่องทางติดต่อ</h3>
+                        <div class="text-sm text-slate-700 space-y-2">
+                            <p><strong>ผู้จัดทำ:</strong> นักเรียนชั้นมัธยมศึกษาปีที่ 5 (แก้ไขใส่ชื่อ-นามสกุลจริงได้)</p>
+                            <p><strong>ระดับชั้น:</strong> มัธยมศึกษาปีที่ 5</p>
+                            <p><strong>สถานศึกษา:</strong> โรงเรียน...</p>
+                            <p><strong>อีเมลติดต่อ:</strong> math.m5.learning@example.com</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-indigo-50/70 rounded-2xl p-5 border border-indigo-100 text-sm text-indigo-900">
+                    <h4 class="font-heading font-bold mb-1">แหล่งอ้างอิงหลักสูตร</h4>
+                    <p>เนื้อหาและโครงสร้างบทเรียนอ้างอิงจาก หนังสือเรียนรายวิชาเพิ่มเติมคณิตศาสตร์ ชั้นมัธยมศึกษาปีที่ 5 เล่ม 2 ตามผลการเรียนรู้ กลุ่มสาระการเรียนรู้คณิตศาสตร์ (ฉบับปรับปรุง พ.ศ. 2560) และโครงการสอนออนไลน์ Project 14 สถาบันส่งเสริมการสอนวิทยาศาสตร์และเทคโนโลยี (สสวท.)</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="bg-slate-900 text-slate-300 mt-auto border-t border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 text-center space-y-3">
+            <h3 class="font-heading text-xl font-bold text-white">คณิตศาสตร์ ม.5 เทอม 2</h3>
+            <p class="text-indigo-200 italic text-base sm:text-lg font-medium">
+                " คณิตศาสตร์ ไม่ใช่แค่ตัวเลข แต่คือการฝึกคิดอย่างเป็นระบบ "
+            </p>
+            <p class="text-slate-400 text-sm pt-1">สู้ไปด้วยกันนะ! ☺</p>
+        </div>
+    </footer>
+
+    <!-- ==================== JAVASCRIPT LOGIC ==================== -->
+    <script>
+        // =========================================================
+        // 1. DATA: 15 INTERACTIVE LEARNING MODULES (5 per chapter)
+        // =========================================================
+        const learningModulesData = {
+            1: [
+                {
+                    id: '1-1',
+                    shortLabel: '1.1 นิยาม & iⁿ',
+                    title: '1.1 ความหมายของจำนวนเชิงซ้อนและการหาค่า $i^n$',
+                    summary: '<strong>จำนวนเชิงซ้อน (Complex Number)</strong> คือจำนวนที่เขียนอยู่ในรูป $z = a + bi$ โดยที่ $a, b \\in \\mathbb{R}$ และ $i = \\sqrt{-1}$ เรียก $a$ ว่า <strong>ส่วนจริง</strong> ($\\text{Re}(z)$) และ $b$ ว่า <strong>ส่วนจินตภาพ</strong> ($\\text{Im}(z)$) โดยจำนวนเชิงซ้อนสองจำนวนจะเท่ากันก็ต่อเมื่อส่วนจริงเท่ากันและส่วนจินตภาพเท่ากัน ($a+bi = c+di \\iff a=c \\text{ และ } b=d$)',
+                    formula: '$$i^1 = i, \\quad i^2 = -1, \\quad i^3 = -i, \\quad i^4 = 1$$',
+                    tableHtml: `
+                        <div class="overflow-x-auto rounded-2xl border border-slate-200">
+                            <table class="w-full text-xs sm:text-sm text-center">
+                                <thead class="bg-slate-100 text-slate-700 font-heading">
+                                    <tr><th class="p-2">เศษจากการหาร $n$ ด้วย 4</th><th class="p-2">เศษ 1</th><th class="p-2">เศษ 2</th><th class="p-2">เศษ 3</th><th class="p-2">เศษ 0 (ลงตัว)</th></tr>
+                                </thead>
+                                <tbody class="bg-white divide-x divide-slate-100 font-semibold text-indigo-700">
+                                    <tr><td class="p-2 text-slate-600 font-normal">ค่าของ $i^n$</td><td class="p-2">$i$</td><td class="p-2">$-1$</td><td class="p-2">$-i$</td><td class="p-2">$1$</td></tr>
+                                </tbody>
+                            </table>
+                        </div>`,
+                    example: '<strong>ตัวอย่าง:</strong> จงหาค่าของ $i^{25} + i^{26} + i^{27} + i^{28} + i^{29}$<br><strong>วิธีทำ:</strong><br>1. ผลบวกของ $i$ ยกกำลังเรียงติดกัน 4 ตัว $= 0$ ดังนั้น $(i^{25}+i^{26}+i^{27}+i^{28}) = 0$<br>2. เหลือ $i^{29}$ นำ $29 \\div 4$ ได้เศษ $1$ ดังนั้นคำตอบคือ <strong>$i$</strong>',
+                    caution: '<strong>เทคนิคจำง่าย:</strong> หากเลขชี้กำลังมีหลายหลัก ให้ดูเฉพาะ <strong>2 หลักสุดท้าย</strong> แล้วหารด้วย 4 เช่น $i^{2026}$ ดูแค่ $26 \\div 4$ เศษ $2 \\Rightarrow -1$',
+                    refs: [
+                        { name: 'สสวท. Project 14', url: 'https://proj14.ipst.ac.th/m4-6-math-adv/m5-math-adv-book2/' },
+                        { name: 'RATH Center (PDF)', url: 'https://rathcenter.com/old-web/Sheet/Complx.pdf' }
+                    ],
+                    quiz: {
+                        question: 'จงหาค่าของ $i^1 + i^2 + i^3 + \\dots + i^{42}$',
+                        options: ['$0$', '$i$', '$-1 + i$', '$1 - i$'],
+                        correct: 2,
+                        explanation: 'จับกลุ่มทีละ 4 ตัวจะได้ $0$ จนถึง $i^{40}$ จึงเหลือเพียง $i^{41} + i^{42} = i^1 + i^2 = i + (-1) = -1 + i$'
+                    }
+                },
+                {
+                    id: '1-2',
+                    shortLabel: '1.2 บวก ลบ คูณ & อินเวอร์ส',
+                    title: '1.2 การบวก ลบ คูณ และอินเวอร์สของจำนวนเชิงซ้อน',
+                    summary: 'การบวกและลบให้นำส่วนจริงกระทำกับส่วนจริง ส่วนจินตภาพกระทำกับส่วนจินตภาพ ส่วนการคูณใช้สมบัติการแจกแจงแล้วแทน $i^2 = -1$ โดยเอกลักษณ์การบวกคือ $0+0i$ และเอกลักษณ์การคูณคือ $1+0i$',
+                    formula: '$$(a+bi)(c+di) = (ac-bd) + (ad+bc)i \\quad \\text{และ} \\quad z^{-1} = \\frac{a - bi}{a^2 + b^2}$$',
+                    tableHtml: '',
+                    example: '<strong>ตัวอย่าง:</strong> จงหาอินเวอร์สการคูณของ $z = 3 + 4i$<br><strong>วิธีทำ:</strong><br>1. หา $a^2 + b^2 = 3^2 + 4^2 = 9 + 16 = 25$<br>2. แทนในสูตร $z^{-1} = \\frac{3 - 4i}{25} = \\mathbf{\\frac{3}{25} - \\frac{4}{25}i}$',
+                    caution: '<strong>ข้อควรระวัง:</strong> อินเวอร์สการบวกของ $a+bi$ คือ $-a-bi$ (เปลี่ยนทั้งคู่) แต่อินเวอร์สการคูณ $z^{-1}$ ต้องใช้ $a-bi$ หารด้วย $a^2+b^2$ (อย่าลืมยกกำลังสองแล้วบวกกัน)',
+                    refs: [
+                        { name: 'Panya Society', url: 'https://panyasociety.com/pages/summary-math-502-complex-number/' },
+                        { name: 'OnDemand', url: 'https://www.ondemand.in.th/m5-2-math-formular/' }
+                    ],
+                    quiz: {
+                        question: 'กำหนดให้ $z_1 = 2 + 3i$ และ $z_2 = 1 - 2i$ ค่าของ $z_1 \\cdot z_2$ เท่ากับข้อใด?',
+                        options: ['$8 - i$', '$2 - 6i$', '$-4 - i$', '$8 + i$'],
+                        correct: 0,
+                        explanation: '$(2+3i)(1-2i) = 2 - 4i + 3i - 6i^2 = 2 - i - 6(-1) = 2 + 6 - i = 8 - i$'
+                    }
+                },
+                {
+                    id: '1-3',
+                    shortLabel: '1.3 สังยุค & ค่าสัมบูรณ์',
+                    title: '1.3 สังยุค (Conjugate), การหาร และค่าสัมบูรณ์ (Modulus)',
+                    summary: '<strong>สังยุค</strong> ของ $z = a+bi$ คือ $\\bar{z} = a - bi$ (เปลี่ยนเครื่องหมายเฉพาะหน้า $i$) และ <strong>ค่าสัมบูรณ์</strong> คือระยะห่างจากจุดกำเนิดถึงจุด $(a,b)$ บนระนาบเชิงซ้อน',
+                    formula: '$$|z| = \\sqrt{a^2 + b^2}, \\quad z\\bar{z} = |z|^2, \\quad \\left|\\frac{z_1}{z_2}\\right| = \\frac{|z_1|}{|z_2|}, \\quad |z^n| = |z|^n$$',
+                    tableHtml: '',
+                    example: '<strong>ตัวอย่าง:</strong> จงเขียน $\\frac{5}{1 - 2i}$ ในรูป $a + bi$<br><strong>วิธีทำ:</strong><br>คูณทั้งเศษและส่วนด้วยสังยุคของตัวส่วนคือ $1 + 2i$:<br>$\\frac{5(1+2i)}{(1-2i)(1+2i)} = \\frac{5+10i}{1^2 + 2^2} = \\frac{5+10i}{5} = \\mathbf{1 + 2i}$',
+                    caution: '<strong>เทคนิคจำง่าย:</strong> เมื่อโจทย์ถามหาค่าสัมบูรณ์ของการคูณ/หาร/ยกกำลัง <strong>ไม่ต้องกระจายก่อน!</strong> ให้กระจายค่าสัมบูรณ์เข้าไปหาทีละตัวได้เลย เช่น $|z_1 z_2| = |z_1||z_2|$',
+                    refs: [
+                        { name: 'OnDemand', url: 'https://www.ondemand.in.th/m5-2-math-formular/' },
+                        { name: 'Panya Society', url: 'https://panyasociety.com/pages/summary-math-502-complex-number/' }
+                    ],
+                    quiz: {
+                        question: 'จงหาค่าของ $\\left|\\frac{(3 + 4i)^2}{1 - 2i}\\right|$',
+                        options: ['$5$', '$5\\sqrt{5}$', '$25$', '$\\sqrt{5}$'],
+                        correct: 1,
+                        explanation: 'ใช้สมบัติค่าสัมบูรณ์: $\\frac{|3+4i|^2}{|1-2i|} = \\frac{5^2}{\\sqrt{1^2+(-2)^2}} = \\frac{25}{\\sqrt{5}} = 5\\sqrt{5}$'
+                    }
+                },
+                {
+                    id: '1-4',
+                    shortLabel: '1.4 กราฟ & รูปเชิงขั้ว',
+                    title: '1.4 กราฟของจำนวนเชิงซ้อน และรูปเชิงขั้ว (Polar Form)',
+                    summary: 'จำนวนเชิงซ้อน $z = a+bi$ แทนด้วยจุด $(a,b)$ บนระนาบเชิงซ้อน (แกนนอนคือแกนจริง, แกนตั้งคือแกนจินตภาพ) และเขียนใน <strong>รูปเชิงขั้ว</strong> ได้เป็น $z = r(\\cos\\theta + i\\sin\\theta)$ หรือย่อว่า $r\\,\\text{cis}\\,\\theta$',
+                    formula: '$$z_1 z_2 = r_1 r_2\\,\\text{cis}(\\theta_1 + \\theta_2), \\quad \\frac{z_1}{z_2} = \\frac{r_1}{r_2}\\,\\text{cis}(\\theta_1 - \\theta_2)$$',
+                    tableHtml: `
+                        <div class="overflow-x-auto rounded-2xl border border-slate-200">
+                            <table class="w-full text-xs sm:text-sm text-center">
+                                <thead class="bg-slate-100 text-slate-700 font-heading">
+                                    <tr><th class="p-2">จตุภาค (Quadrant)</th><th class="p-2">เครื่องหมาย $(a, b)$</th><th class="p-2">มุม $\\theta$ (เมื่อ $\\alpha$ คือมุมแหลม)</th></tr>
+                                </thead>
+                                <tbody class="bg-white divide-y divide-slate-100 text-slate-700">
+                                    <tr><td class="p-2 font-semibold">Q1</td><td class="p-2">$(+, +)$</td><td class="p-2 text-indigo-700 font-semibold">$\\theta = \\alpha$</td></tr>
+                                    <tr><td class="p-2 font-semibold">Q2</td><td class="p-2">$(-, +)$</td><td class="p-2 text-indigo-700 font-semibold">$\\theta = 180^\\circ - \\alpha$</td></tr>
+                                    <tr><td class="p-2 font-semibold">Q3</td><td class="p-2">$(-, -)$</td><td class="p-2 text-indigo-700 font-semibold">$\\theta = 180^\\circ + \\alpha$</td></tr>
+                                    <tr><td class="p-2 font-semibold">Q4</td><td class="p-2">$(+, -)$</td><td class="p-2 text-indigo-700 font-semibold">$\\theta = 360^\\circ - \\alpha$</td></tr>
+                                </tbody>
+                            </table>
+                        </div>`,
+                    example: '<strong>ตัวอย่าง:</strong> เขียน $z = -1 + \\sqrt{3}i$ ในรูปเชิงขั้ว<br><strong>วิธีทำ:</strong><br>1. $r = \\sqrt{(-1)^2 + (\\sqrt{3})^2} = 2$<br>2. จุด $(-1, \\sqrt{3})$ อยู่ใน Q2 และ $\\tan\\alpha = \\frac{\\sqrt{3}}{1} \\Rightarrow \\alpha = 60^\\circ$ ดังนั้น $\\theta = 180^\\circ - 60^\\circ = 120^\\circ$<br>3. จะได้ $z = \\mathbf{2(\\cos 120^\\circ + i\\sin 120^\\circ)}$',
+                    caution: '<strong>ข้อควรระวัง:</strong> อย่าดูแค่ค่า $\\tan\\theta = \\frac{b}{a}$ ต้องเช็กจตุภาคของจุด $(a,b)$ ทุกครั้งเพื่อไม่ให้ตอบมุมผิดจตุภาค',
+                    refs: [
+                        { name: 'สสวท. Project 14', url: 'https://proj14.ipst.ac.th/m4-6-math-adv/m5-math-adv-book2/' },
+                        { name: 'Panya Society', url: 'https://panyasociety.com/pages/summary-math-502-complex-number/' }
+                    ],
+                    quiz: {
+                        question: 'รูปเชิงขั้วของจำนวนเชิงซ้อน $z = 1 + \\sqrt{3}i$ ตรงกับข้อใด?',
+                        options: [
+                            '$2(\\cos 30^\\circ + i\\sin 30^\\circ)$',
+                            '$2(\\cos 60^\\circ + i\\sin 60^\\circ)$',
+                            '$2(\\cos 120^\\circ + i\\sin 120^\\circ)$',
+                            '$4(\\cos 60^\\circ + i\\sin 60^\\circ)$'
+                        ],
+                        correct: 1,
+                        explanation: 'หา $r = \\sqrt{1^2 + (\\sqrt{3})^2} = 2$ และ $(1, \\sqrt{3})$ อยู่ใน Q1 มี $\\tan\\theta = \\sqrt{3} \\Rightarrow \\theta = 60^\\circ$'
+                    }
+                },
+                {
+                    id: '1-5',
+                    shortLabel: '1.5 เดอมัวฟวร์ & พหุนาม',
+                    title: '1.5 ทฤษฎีบทของเดอมัวฟวร์, รากที่ $n$ และสมการพหุนาม',
+                    summary: '<strong>ทฤษฎีบทของเดอมัวฟวร์ (De Moivre)</strong> ใช้ยกกำลังและหารากที่ $n$ ของจำนวนเชิงซ้อนในรูปเชิงขั้ว ส่วน <strong>สมการพหุนาม</strong> ที่มีสัมประสิทธิ์เป็นจำนวนจริง หากมี $a+bi$ เป็นคำตอบ จะมีสังยุค $a-bi$ เป็นคำตอบด้วยเสมอ',
+                    formula: '$$z^n = r^n(\\cos n\\theta + i\\sin n\\theta), \\quad z_k = r^{\\frac{1}{n}}\\text{cis}\\left(\\frac{\\theta + 360^\\circ k}{n}\\right), \\; k=0,1,\\dots,n-1$$',
+                    tableHtml: '',
+                    example: '<strong>ตัวอย่าง:</strong> หารากที่ 3 ทั้งหมดของ $8 = 8\\,\\text{cis}\\,0^\\circ$<br><strong>วิธีทำ:</strong><br>ขนาดราก $= \\sqrt[3]{8} = 2$, มุมเริ่มต้น $= \\frac{0^\\circ}{3} = 0^\\circ$ และบวกเพิ่มทีละ $\\frac{360^\\circ}{3} = 120^\\circ$<br>จะได้รากทั้ง 3 ตัวคือ $2\\,\\text{cis}\\,0^\\circ$, $2\\,\\text{cis}\\,120^\\circ$, และ $2\\,\\text{cis}\\,240^\\circ$',
+                    caution: '<strong>เทคนิคจำง่าย:</strong> รากที่ $n$ ของจำนวนเชิงซ้อนจะมีทั้งหมด $n$ ตัวเสมอ และมุมจะห่างกันเท่าๆ กันทีละ $\\frac{360^\\circ}{n}$ รอบวงกลม',
+                    refs: [
+                        { name: 'สสวท. Project 14', url: 'https://proj14.ipst.ac.th/m4-6-math-adv/m5-math-adv-book2/' },
+                        { name: 'RATH Center (PDF)', url: 'https://rathcenter.com/old-web/Sheet/Complx.pdf' }
+                    ],
+                    quiz: {
+                        question: 'ถ้าสมการพหุนามที่มีสัมประสิทธิ์เป็นจำนวนจริง มี $2 - 3i$ เป็นคำตอบหนึ่ง แล้วคำตอบอีกตัวหนึ่งที่ต้องมีเสมอคือข้อใด?',
+                        options: ['$-2 + 3i$', '$-2 - 3i$', '$2 + 3i$', '$3 - 2i$'],
+                        correct: 2,
+                        explanation: 'ตามสมบัติรากสังยุคของสมการพหุนามสัมประสิทธิ์จำนวนจริง ถ้า $a+bi$ เป็นรากแล้ว $\\bar{z} = a-bi$ ต้องเป็นรากด้วย ดังนั้นสังยุคของ $2-3i$ คือ $2+3i$'
+                    }
+                }
+            ],
+            2: [
+                {
+                    id: '2-1',
+                    shortLabel: '2.1 บวก & คูณ',
+                    title: '2.1 หลักการบวกและหลักการคูณ',
+                    summary: '<strong>หลักการบวก</strong> ใช้เมื่อเลือกทำงานแบบแยกกรณี (แต่ละกรณีทำแล้วงานเสร็จสมบูรณ์) ส่วน <strong>หลักการคูณ</strong> ใช้เมื่อต้องทำงานต่อเนื่องกันหลายขั้นตอนจนงานเสร็จสมบูรณ์',
+                    formula: '$$\\text{งานต่อเนื่อง: } n_1 \\times n_2 \\times \\dots \\times n_k \\quad | \\quad \\text{แยกกรณี: } n_1 + n_2 + \\dots + n_k$$',
+                    tableHtml: '',
+                    example: '<strong>ตัวอย่าง:</strong> สร้างเลข 3 หลักที่เป็นเลขคี่จากเลขโดด $1, 2, 3, 4$ โดยห้ามใช้เลขซ้ำ<br><strong>วิธีทำ:</strong><br>1. เลือกหลักหน่วยก่อน (เงื่อนไขเลขคี่: 1 หรือ 3) ได้ $2$ วิธี<br>2. เลือกหลักร้อย (เหลือ 3 ตัว) ได้ $3$ วิธี, หลักสิบ (เหลือ 2 ตัว) ได้ $2$ วิธี<br>3. รวมทั้งหมด $= 2 \\times 3 \\times 2 = \\mathbf{12}$ จำนวน',
+                    caution: '<strong>ข้อควรระวัง:</strong> โจทย์สร้างตัวเลขที่มีเงื่อนไข (เช่น เลขคู่, เลขคี่, ห้ามหลักร้อยเป็น 0) ให้เริ่มเติมตัวเลขใน <strong>หลักที่มีเงื่อนไขมากที่สุดก่อนเสมอ</strong>',
+                    refs: [
+                        { name: 'สสวท. Project 14', url: 'https://proj14.ipst.ac.th/m4-6-math-adv/m5-math-adv-book2/' },
+                        { name: 'WE BY THE BRAIN', url: 'https://www.webythebrain.com/article/probability-m5' }
+                    ],
+                    quiz: {
+                        question: 'นัทมีเสื้อ 5 ตัว กางเกง 4 ตัว และรองเท้า 2 คู่ นัทจะเลือกแต่งตัวได้ทั้งหมดกี่วิธี?',
+                        options: ['$11$ วิธี', '$20$ วิธี', '$40$ วิธี', '$60$ วิธี'],
+                        correct: 2,
+                        explanation: 'การแต่งตัวต้องเลือกเสื้อ กางเกง และรองเท้าต่อเนื่องกันจนครบชุด ใช้หลักการคูณ: $5 \\times 4 \\times 2 = 40$ วิธี'
+                    }
+                },
+                {
+                    id: '2-2',
+                    shortLabel: '2.2 n! & เรียงเชิงเส้น',
+                    title: '2.2 แฟกทอเรียล ($n!$) และการเรียงสับเปลี่ยนเชิงเส้นของสิ่งของต่างกัน',
+                    summary: '<strong>แฟกทอเรียล</strong> คือผลคูณของจำนวนเต็มบวกตั้งแต่ $1$ ถึง $n$ โดยนิยาม $0! = 1$ และการนำสิ่งของที่แตกต่างกัน $n$ ชิ้นมาจัดเรียงเป็นแถวตรงทีละ $r$ ชิ้น (คำนึงถึงลำดับ) ใช้สูตร $P_{n,r}$',
+                    formula: '$$P_{n,r} = \\frac{n!}{(n-r)!} \\quad \\text{และถ้าเรียงครบทั้ง } n \\text{ ชิ้น} = n!$$',
+                    tableHtml: '',
+                    example: '<strong>ตัวอย่าง:</strong> จัดชาย 3 คน หญิง 2 คนยืนแถวตรง โดยให้หญิง 2 คนยืนติดกัน<br><strong>วิธีทำ:</strong><br>1. มัดหญิง 2 คนเป็น 1 ก้อนใหญ่ รวมกับชาย 3 คน เป็น 4 ก้อน $\\rightarrow$ เรียงได้ $4! = 24$ วิธี<br>2. หญิง 2 คนสลับกันเองในมัดได้ $2! = 2$ วิธี<br>3. รวมทั้งหมด $= 24 \\times 2 = \\mathbf{48}$ วิธี',
+                    caution: '<strong>เทคนิคจำง่าย:</strong> โจทย์ "อยู่ติดกัน" ใช้ <strong>มัดรวม</strong> (อย่าลืมคูณสลับในมัด) ส่วนโจทย์ "ห้ามติดกัน" ใช้ <strong>แทรกช่องว่าง</strong>',
+                    refs: [
+                        { name: 'Panya Society', url: 'https://panyasociety.com/pages/summary-math-502-counting/' },
+                        { name: 'OnDemand', url: 'https://www.ondemand.in.th/m5-2-math-formular/' }
+                    ],
+                    quiz: {
+                        question: 'มีหนังสือต่างกัน 6 เล่ม ต้องการนำมาจัดเรียงบนชั้นวางเพียง 3 เล่ม จะจัดเรียงได้กี่วิธี?',
+                        options: ['$18$ วิธี', '$20$ วิธี', '$120$ วิธี', '$720$ วิธี'],
+                        correct: 2,
+                        explanation: 'การจัดเรียงบนชั้นคำนึงถึงลำดับ ใช้ $P_{6,3} = \\frac{6!}{(6-3)!} = 6 \\times 5 \\times 4 = 120$ วิธี'
+                    }
+                },
+                {
+                    id: '2-3',
+                    shortLabel: '2.3 ของซ้ำ & วงกลม',
+                    title: '2.3 การเรียงสับเปลี่ยนของสิ่งของที่ซ้ำกัน และเชิงวงกลม',
+                    summary: 'หากสิ่งของที่นำมาเรียงมีบางชิ้นซ้ำกัน ต้องหารด้วยแฟกทอเรียลของจำนวนที่ซ้ำ ส่วนการเรียงเป็นวงกลมแบบ 2 มิติ (โต๊ะกลม) จะไม่มีหัวแถว-ท้ายแถว จึงต้องยึด 1 ชิ้นไว้เป็นหลักแล้วเรียงที่เหลือ',
+                    formula: '$$\\text{ของซ้ำ: } \\frac{n!}{n_1!n_2!\\cdots n_k!} \\quad | \\quad \\text{วงกลม 2D: } (n-1)! \\quad | \\quad \\text{วงกลม 3D พลิกได้: } \\frac{(n-1)!}{2}$$',
+                    tableHtml: '',
+                    example: '<strong>ตัวอย่าง:</strong> นำลูกปัดสีต่างกัน 5 เม็ดมาร้อยเป็นกำไลข้อมือ (3 มิติ พลิกกลับด้านได้)<br><strong>วิธีทำ:</strong><br>ใช้สูตรวงกลม 3 มิติ $= \\frac{(5-1)!}{2} = \\frac{4!}{2} = \\frac{24}{2} = \\mathbf{12}$ วิธี',
+                    caution: '<strong>ข้อควรระวัง:</strong> โต๊ะกลมถือเป็น 2 มิติใช้ $(n-1)!$ แต่พวงมาลัย/สร้อยคอ/กำไลข้อมือสามารถพลิกหน้าหลังได้ ต้องหาร $2$ ด้วยเสมอ',
+                    refs: [
+                        { name: 'Panya Society', url: 'https://panyasociety.com/pages/summary-math-502-counting/' },
+                        { name: 'WE BY THE BRAIN', url: 'https://www.webythebrain.com/article/probability-m5' }
+                    ],
+                    quiz: {
+                        question: 'นำตัวอักษรทั้งหมดจากคำว่า "COFFEE" มาเรียงสับเปลี่ยนเป็นคำใหม่ได้กี่คำ?',
+                        options: ['$720$ คำ', '$360$ คำ', '$180$ คำ', '$90$ คำ'],
+                        correct: 2,
+                        explanation: 'คำว่า COFFEE มี 6 ตัวอักษร โดยมี F ซ้ำ 2 ตัว และ E ซ้ำ 2 ตัว จึงเรียงได้ $\\frac{6!}{2!2!} = \\frac{720}{4} = 180$ คำ'
+                    }
+                },
+                {
+                    id: '2-4',
+                    shortLabel: '2.4 การจัดหมู่ (C)',
+                    title: '2.4 การจัดหมู่ (Combination)',
+                    summary: '<strong>การจัดหมู่</strong> คือการเลือกสิ่งของ $r$ ชิ้นจากสิ่งของที่แตกต่างกัน $n$ ชิ้น โดย <strong>ไม่คำนึงถึงลำดับ</strong> นิยมใช้ในโจทย์เลือกคณะกรรมการ, จับมือ, หยิบของพร้อมกัน หรือการลากเส้นเชื่อมจุดสร้างรูปเรขาคณิต',
+                    formula: '$$C_{n,r} = \\binom{n}{r} = \\frac{n!}{(n-r)!r!} \\quad \\text{และ} \\quad \\binom{n}{r} = \\binom{n}{n-r}$$',
+                    tableHtml: `
+                        <div class="overflow-x-auto rounded-2xl border border-slate-200">
+                            <table class="w-full text-xs sm:text-sm text-left">
+                                <thead class="bg-slate-100 text-slate-700 font-heading">
+                                    <tr><th class="p-2">ประเด็น</th><th class="p-2">เรียงสับเปลี่ยน ($P_{n,r}$)</th><th class="p-2">จัดหมู่ ($C_{n,r}$)</th></tr>
+                                </thead>
+                                <tbody class="bg-white divide-y divide-slate-100 text-slate-700">
+                                    <tr><td class="p-2 font-semibold">ลำดับ</td><td class="p-2 text-indigo-700">สำคัญ (AB ต่างจาก BA)</td><td class="p-2 text-teal-700">ไม่สำคัญ (AB เหมือน BA)</td></tr>
+                                    <tr><td class="p-2 font-semibold">ตัวอย่าง</td><td class="p-2">ตำแหน่งประธาน-รอง, ยืนแถว</td><td class="p-2">ทีม, คณะกรรมการ, สร้างสามเหลี่ยม</td></tr>
+                                </tbody>
+                            </table>
+                        </div>`,
+                    example: '<strong>ตัวอย่าง:</strong> มีจุด 6 จุดบนเส้นรอบวงกลม จะลากเส้นสร้างรูปสามเหลี่ยมได้กี่รูป?<br><strong>วิธีทำ:</strong><br>สร้างสามเหลี่ยมต้องเลือกจุด 3 จุด (ไม่เน้นลำดับ) $= \\binom{6}{3} = \\frac{6 \\times 5 \\times 4}{3 \\times 2 \\times 1} = \\mathbf{20}$ รูป',
+                    caution: '<strong>เทคนิคจำง่าย:</strong> หากเลขล่างใหญ่เกินครึ่งของ $n$ ให้เปลี่ยนใช้ $\\binom{n}{r} = \\binom{n}{n-r}$ เช่น $\\binom{10}{8} = \\binom{10}{2} = \\frac{10 \\times 9}{2} = 45$',
+                    refs: [
+                        { name: 'สสวท. Project 14', url: 'https://proj14.ipst.ac.th/m4-6-math-adv/m5-math-adv-book2/' },
+                        { name: 'Panya Society', url: 'https://panyasociety.com/pages/summary-math-502-counting/' }
+                    ],
+                    quiz: {
+                        question: 'ต้องการเลือกคณะกรรมการ 3 คน จากผู้สมัครทั้งหมด 7 คน จะมีวิธีเลือกทั้งหมดกี่วิธี?',
+                        options: ['$21$ วิธี', '$35$ วิธี', '$70$ วิธี', '$210$ วิธี'],
+                        correct: 1,
+                        explanation: 'การเลือกคณะกรรมการไม่คำนึงถึงลำดับ ใช้จัดหมู่ $\\binom{7}{3} = \\frac{7 \\times 6 \\times 5}{3 \\times 2 \\times 1} = 35$ วิธี'
+                    }
+                },
+                {
+                    id: '2-5',
+                    shortLabel: '2.5 ทวินาม',
+                    title: '2.5 ทฤษฎีบททวินาม (Binomial Theorem)',
+                    summary: '<strong>ทฤษฎีบททวินาม</strong> ใช้กระจายพหุนาม $(a+b)^n$ โดยไม่ต้องคูณทีละวงเล็บ ซึ่งมีทั้งหมด $n+1$ พจน์ และสัมประสิทธิ์ทวินามจะตรงกับตัวเลขในสามเหลี่ยมปาสคาล โดยมีผลบวกสัมประสิทธิ์ทวินามทั้งหมดเท่ากับ $2^n$',
+                    formula: '$$(a+b)^n = \\sum_{r=0}^{n} \\binom{n}{r} a^{n-r} b^r, \\quad T_{r+1} = \\binom{n}{r} a^{n-r} b^r, \\quad \\sum_{r=0}^{n}\\binom{n}{r} = 2^n$$',
+                    tableHtml: '',
+                    example: '<strong>ตัวอย่าง:</strong> หาพจน์ที่ 3 ของการกระจาย $(x + 2)^5$<br><strong>วิธีทำ:</strong><br>พจน์ที่ 3 คือ $T_{2+1}$ ดังนั้น $r = 2, n = 5$<br>$T_3 = \\binom{5}{2} x^{5-2} (2)^2 = 10 \\cdot x^3 \\cdot 4 = \\mathbf{40x^3}$',
+                    caution: '<strong>ข้อควรระวัง:</strong> พจน์ที่ $k$ จะมีค่า $r = k - 1$ เสมอ (เช่น พจน์ที่ 4 ต้องแทน $r = 3$) และถ้าในวงเล็บเป็นเครื่องหมายลบ ให้นำเครื่องหมายลบติดไปกับตัว $b$ ด้วย',
+                    refs: [
+                        { name: 'สสวท. Project 14', url: 'https://proj14.ipst.ac.th/m4-6-math-adv/m5-math-adv-book2/' },
+                        { name: 'OnDemand', url: 'https://www.ondemand.in.th/m5-2-math-formular/' }
+                    ],
+                    quiz: {
+                        question: 'สัมประสิทธิ์ของพจน์ที่มี $x^2$ จากการกระจาย $(x + 1)^5$ เท่ากับข้อใด?',
+                        options: ['$5$', '$10$', '$15$', '$20$'],
+                        correct: 1,
+                        explanation: 'ต้องการ $x^2$ จาก $x^{5-r} \\Rightarrow 5-r=2 \\Rightarrow r=3$ ดังนั้นสัมประสิทธิ์คือ $\\binom{5}{3}(1)^3 = \\frac{5 \\times 4}{2} = 10$'
+                    }
+                }
+            ],
+            3: [
+                {
+                    id: '3-1',
+                    shortLabel: '3.1 ปริภูมิตัวอย่าง (S)',
+                    title: '3.1 การทดลองสุ่ม ปริภูมิตัวอย่าง ($S$) และเหตุการณ์ ($E$)',
+                    summary: '<strong>การทดลองสุ่ม</strong> คือการทดลองที่รู้ผลลัพธ์ที่เป็นไปได้ทั้งหมดแต่บอกล่วงหน้าไม่ได้ว่าจะออกอะไร <strong>ปริภูมิตัวอย่าง ($S$)</strong> คือเซตของผลลัพธ์ที่เป็นไปได้ทั้งหมด และ <strong>เหตุการณ์ ($E$)</strong> คือสับเซตของ $S$ ที่เราสนใจ',
+                    formula: '$$E \\subseteq S \\quad \\text{และ} \\quad 0 \\le n(E) \\le n(S)$$',
+                    tableHtml: `
+                        <div class="overflow-x-auto rounded-2xl border border-slate-200">
+                            <table class="w-full text-xs sm:text-sm text-left">
+                                <thead class="bg-slate-100 text-slate-700 font-heading">
+                                    <tr><th class="p-2">การทดลองสุ่ม</th><th class="p-2">$n(S)$</th><th class="p-2">รายละเอียดสำคัญ</th></tr>
+                                </thead>
+                                <tbody class="bg-white divide-y divide-slate-100 text-slate-700">
+                                    <tr><td class="p-2 font-semibold">โยนเหรียญ $k$ เหรียญ</td><td class="p-2 text-indigo-700 font-bold">$2^k$</td><td class="p-2">ออกหัว (H) หรือ ก้อย (T)</td></tr>
+                                    <tr><td class="p-2 font-semibold">ทอดลูกเต๋า $k$ ลูก</td><td class="p-2 text-indigo-700 font-bold">$6^k$</td><td class="p-2">2 ลูก $n(S) = 36$</td></tr>
+                                    <tr><td class="p-2 font-semibold">ไพ่ 1 สำรับ</td><td class="p-2 text-indigo-700 font-bold">$52$</td><td class="p-2">4 ดอก (ดอกละ 13 ใบ), แดง 26, ดำ 26, หน้าคน (J,Q,K) 12 ใบ</td></tr>
+                                </tbody>
+                            </table>
+                        </div>`,
+                    example: '<strong>ตัวอย่าง:</strong> ทอดลูกเต๋า 2 ลูกพร้อมกัน หา $n(E)$ ที่ได้แต้มเหมือนกัน (เบิ้ล)<br><strong>วิธีทำ:</strong><br>$E = \\{(1,1),(2,2),(3,3),(4,4),(5,5),(6,6)\\}$ ดังนั้น $n(E) = \\mathbf{6}$ (จาก $n(S) = 36$)',
+                    caution: '<strong>เทคนิคจำง่าย:</strong> สำหรับไพ่ 1 สำรับ จำแม่นๆ ว่ามี 4 ดอก (โพดำ, ดอกจิก = สีดำ / โพแดง, ข้าวหลามตัด = สีแดง) ดอกละ 13 ใบ และไพ่หน้าคน J, Q, K มีดอกละ 3 ใบ รวม 12 ใบ',
+                    refs: [
+                        { name: 'สสวท. Project 14', url: 'https://proj14.ipst.ac.th/m4-6-math-adv/m5-math-adv-book2/' },
+                        { name: 'WE BY THE BRAIN', url: 'https://www.webythebrain.com/article/probability-m5' }
+                    ],
+                    quiz: {
+                        question: 'ทอดลูกเต๋าเที่ยงตรง 2 ลูกพร้อมกัน 1 ครั้ง ค่าของ $n(S)$ และ $n(E)$ ของเหตุการณ์ที่ได้ผลรวมแต้มเท่ากับ $7$ คือข้อใด?',
+                        options: ['$n(S)=12, n(E)=6$', '$n(S)=36, n(E)=5$', '$n(S)=36, n(E)=6$', '$n(S)=36, n(E)=7$'],
+                        correct: 2,
+                        explanation: '$n(S) = 6 \\times 6 = 36$ และ $E = \\{(1,6),(2,5),(3,4),(4,3),(5,2),(6,1)\\}$ จึงมี $n(E) = 6$'
+                    }
+                },
+                {
+                    id: '3-2',
+                    shortLabel: '3.2 ค่าความน่าจะเป็น',
+                    title: '3.2 ความน่าจะเป็นของเหตุการณ์',
+                    summary: 'เมื่อผลลัพธ์แต่ละตัวในปริภูมิตัวอย่างมีโอกาสเกิดขึ้นเท่าๆ กัน ความน่าจะเป็นของเหตุการณ์ $E$ คืออัตราส่วนระหว่างจำนวนสมาชิกของเหตุการณ์ต่อจำนวนสมาชิกของปริภูมิตัวอย่างทั้งหมด',
+                    formula: '$$P(E) = \\frac{n(E)}{n(S)} \\quad \\text{โดยที่ } 0 \\le P(E) \\le 1$$',
+                    tableHtml: '',
+                    example: '<strong>ตัวอย่าง:</strong> สุ่มหยิบไพ่ 1 ใบจากสำรับ 52 ใบ หาความน่าจะเป็นที่ได้ไพ่สีแดงหรือเลข A<br><strong>วิธีทำ:</strong><br>ไพ่สีแดงมี 26 ใบ และไพ่ A สีดำมีอีก 2 ใบ รวม $n(E) = 28$ ใบ<br>ดังนั้น $P(E) = \\frac{28}{52} = \\mathbf{\\frac{7}{13}}$',
+                    caution: '<strong>ข้อควรระวัง:</strong> ค่าความน่าจะเป็นต้องอยู่ระหว่าง $0$ ถึง $1$ เสมอ หากคำนวณได้ติดลบหรือมากกว่า $1$ แสดงว่านับ $n(E)$ หรือ $n(S)$ ผิดพลาด',
+                    refs: [
+                        { name: 'WE BY THE BRAIN', url: 'https://www.webythebrain.com/article/probability-m5' }
+                    ],
+                    quiz: {
+                        question: 'กล่องใบหนึ่งมีลูกบอลสีแดง 5 ลูก และสีขาว 3 ลูก สุ่มหยิบขึ้นมา 1 ลูก ความน่าจะเป็นที่จะได้ลูกบอลสีแดงเท่ากับข้อใด?',
+                        options: ['$\\frac{3}{8}$', '$\\frac{5}{8}$', '$\\frac{3}{5}$', '$\\frac{1}{5}$'],
+                        correct: 1,
+                        explanation: 'มีลูกบอลทั้งหมด $n(S) = 5 + 3 = 8$ ลูก และสีแดง $n(E) = 5$ ลูก ดังนั้น $P(E) = \\frac{5}{8}$'
+                    }
+                },
+                {
+                    id: '3-3',
+                    shortLabel: '3.3 กฎความน่าจะเป็น',
+                    title: '3.3 กฎสำคัญของความน่าจะเป็น',
+                    summary: 'ความน่าจะเป็นใช้สมบัติของเซตในการคำนวณเหตุการณ์ที่เชื่อมด้วย "หรือ" ($\\cup$), "และ" ($\\cap$) รวมถึง <strong>เหตุการณ์เติมเต็ม (Complement)</strong> และ <strong>เหตุการณ์ที่ไม่เกิดร่วมกัน</strong> ($A \\cap B = \\emptyset$)',
+                    formula: '$$P(A \\cup B) = P(A) + P(B) - P(A \\cap B), \\quad P(A\') = 1 - P(A), \\quad P(A-B) = P(A) - P(A \\cap B)$$',
+                    tableHtml: '',
+                    example: '<strong>ตัวอย่าง:</strong> ถ้า $P(A) = 0.5, P(B) = 0.4$ และ $P(A \\cap B) = 0.1$ จงหา $P(A \\cup B)\'$<br><strong>วิธีทำ:</strong><br>1. $P(A \\cup B) = 0.5 + 0.4 - 0.1 = 0.8$<br>2. $P(A \\cup B)\' = 1 - 0.8 = \\mathbf{0.2}$',
+                    caution: '<strong>เทคนิคจำง่าย:</strong> เจอคำว่า <strong>"อย่างน้อย 1"</strong> ให้คิดแบบตรงข้าม $1 - P(\\text{ไม่เกิดเลย})$ เสมอ จะลดความผิดพลาดและทำได้เร็วกว่ามาก',
+                    refs: [
+                        { name: 'สสวท. Project 14', url: 'https://proj14.ipst.ac.th/m4-6-math-adv/m5-math-adv-book2/' },
+                        { name: 'WE BY THE BRAIN', url: 'https://www.webythebrain.com/article/probability-m5' }
+                    ],
+                    quiz: {
+                        question: 'กำหนดให้ $P(A) = 0.6$, $P(B) = 0.5$ และ $P(A \\cap B) = 0.2$ จงหาค่าของ $P(A \\cup B)$',
+                        options: ['$0.7$', '$0.8$', '$0.9$', '$1.0$'],
+                        correct: 2,
+                        explanation: 'แทนค่าในสูตร $P(A \\cup B) = P(A) + P(B) - P(A \\cap B) = 0.6 + 0.5 - 0.2 = 0.9$'
+                    }
+                },
+                {
+                    id: '3-4',
+                    shortLabel: '3.4 หยิบพร้อม/ทีละชิ้น',
+                    title: '3.4 ความน่าจะเป็นกับการเรียงสับเปลี่ยนและการจัดหมู่',
+                    summary: 'โจทย์ความน่าจะเป็นมักผสานกับบทที่ 2 โดยการหยิบสิ่งของ <strong>พร้อมกัน</strong> ใช้การจัดหมู่ ($C_{n,r}$) ส่วนการหยิบ <strong>ทีละชิ้นแบบไม่ใส่คืน</strong> ใช้หลักการคูณลดลงทีละ 1 และ <strong>แบบใส่คืน</strong> จำนวนตัวเลือกจะเท่าเดิมทุกครั้ง',
+                    formula: '$$\\text{หยิบพร้อมกัน } r \\text{ ชิ้น: } n(S) = \\binom{n}{r} \\quad | \\quad \\text{ทีละชิ้นใส่คืน: } n(S) = n^r$$',
+                    tableHtml: '',
+                    example: '<strong>ตัวอย่าง:</strong> ถุงมีลูกแก้วฟ้า 3 ลูก แดง 2 ลูก สุ่มหยิบพร้อมกัน 2 ลูก หาความน่าจะเป็นที่ได้สีฟ้าทั้งคู่<br><strong>วิธีทำ:</strong><br>$n(S) = \\binom{5}{2} = 10$ และ $n(E) = \\binom{3}{2} = 3$<br>ดังนั้น $P(E) = \\mathbf{\\frac{3}{10}}$',
+                    caution: '<strong>ข้อควรระวัง:</strong> อ่านโจทย์ให้ละเอียดว่าหยิบ "พร้อมกัน" (ใช้ $C$), "ทีละชิ้นไม่ใส่คืน" หรือ "ทีละชิ้นใส่คืน" เพราะ $n(S)$ จะต่างกัน',
+                    refs: [
+                        { name: 'สสวท. Project 14', url: 'https://proj14.ipst.ac.th/m4-6-math-adv/m5-math-adv-book2/' },
+                        { name: 'OnDemand', url: 'https://www.ondemand.in.th/m5-2-math-formular/' }
+                    ],
+                    quiz: {
+                        question: 'กล่องมีลูกบอลดี 4 ลูก เสีย 2 ลูก สุ่มหยิบพร้อมกัน 2 ลูก ความน่าจะเป็นที่จะได้ลูกบอลดีทั้ง 2 ลูกคือข้อใด?',
+                        options: ['$\\frac{2}{5}$', '$\\frac{1}{3}$', '$\\frac{4}{15}$', '$\\frac{2}{3}$'],
+                        correct: 0,
+                        explanation: '$n(S) = \\binom{6}{2} = 15$ และ $n(E) = \\binom{4}{2} = 6$ ดังนั้น $P(E) = \\frac{6}{15} = \\frac{2}{5}$'
+                    }
+                },
+                {
+                    id: '3-5',
+                    shortLabel: '3.5 มีเงื่อนไข & อิสระ',
+                    title: '3.5 ความน่าจะเป็นแบบมีเงื่อนไขและเหตุการณ์อิสระ',
+                    summary: '<strong>ความน่าจะเป็นแบบมีเงื่อนไข</strong> $P(A|B)$ คือโอกาสที่จะเกิดเหตุการณ์ $A$ เมื่อทราบแล้วว่าเกิดเหตุการณ์ $B$ (ทำให้ปริภูมิตัวอย่างลดลงเหลือแค่ $B$) ส่วน $A$ และ $B$ จะเป็น <strong>เหตุการณ์อิสระต่อกัน</strong> เมื่อการเกิดเหตุการณ์หนึ่งไม่ส่งผลต่ออีกเหตุการณ์หนึ่ง',
+                    formula: '$$P(A|B) = \\frac{P(A \\cap B)}{P(B)} \\quad | \\quad \\text{อิสระต่อกัน} \\iff P(A \\cap B) = P(A) \\cdot P(B)$$',
+                    tableHtml: '',
+                    example: '<strong>ตัวอย่าง:</strong> ถ้า $P(A) = 0.4, P(B) = 0.5$ และ $A, B$ เป็นอิสระต่อกัน จงหา $P(A \\cap B)$<br><strong>วิธีทำ:</strong><br>เนื่องจากเป็นอิสระต่อกัน จะได้ $P(A \\cap B) = 0.4 \\times 0.5 = \\mathbf{0.2}$',
+                    caution: '<strong>ข้อควรระวัง:</strong> อย่าสับสนระหว่าง "เหตุการณ์ไม่เกิดร่วมกัน" ($P(A\\cap B)=0$) กับ "เหตุการณ์อิสระ" ($P(A\\cap B)=P(A)P(B)$) สองคำนี้ความหมายต่างกันโดยสิ้นเชิง',
+                    refs: [
+                        { name: 'WE BY THE BRAIN', url: 'https://www.webythebrain.com/article/probability-m5' },
+                        { name: 'OnDemand', url: 'https://www.ondemand.in.th/m5-2-math-formular/' }
+                    ],
+                    quiz: {
+                        question: 'กำหนดให้ $P(B) = 0.5$ และ $P(A \\cap B) = 0.2$ จงหาค่าของ $P(A|B)$',
+                        options: ['$0.1$', '$0.25$', '$0.4$', '$0.7$'],
+                        correct: 2,
+                        explanation: 'ใช้สูตรความน่าจะเป็นแบบมีเงื่อนไข $P(A|B) = \\frac{P(A \\cap B)}{P(B)} = \\frac{0.2}{0.5} = 0.4$'
+                    }
+                }
+            ]
+        };
+
+        // =========================================================
+        // 2. DATA: 15 EXERCISES (5 per chapter with difficulty)
+        // =========================================================
+        const exercisesData = [
+            // Chapter 1
+            {
+                id: 1, chapter: 1, badge: 'บทที่ 1 จำนวนเชิงซ้อน', level: 'พื้นฐาน',
+                question: 'จงหาค่าของ $i^{45} + i^{46} + i^{47} + i^{48} + i^{49}$',
+                steps: [
+                    'ผลบวกของกำลัง $i$ ที่เรียงติดกัน 4 ตัว มีค่าเท่ากับ $0$',
+                    'จะได้ $(i^{45} + i^{46} + i^{47} + i^{48}) + i^{49} = 0 + i^{49}$',
+                    'นำ $49$ หารด้วย $4$ ได้เศษ $1$ ดังนั้น $i^{49} = i^1 = i$'
+                ],
+                answer: '$i$'
+            },
+            {
+                id: 2, chapter: 1, badge: 'บทที่ 1 จำนวนเชิงซ้อน', level: 'พื้นฐาน',
+                question: 'จงหาอินเวอร์สการคูณของจำนวนเชิงซ้อน $z = 5 - 12i$',
+                steps: [
+                    'หาค่า $a^2 + b^2 = 5^2 + (-12)^2 = 25 + 144 = 169$',
+                    'ใช้สูตร $z^{-1} = \\frac{\\bar{z}}{|z|^2} = \\frac{5 + 12i}{169}$'
+                ],
+                answer: '$\\frac{5}{169} + \\frac{12}{169}i$'
+            },
+            {
+                id: 3, chapter: 1, badge: 'บทที่ 1 จำนวนเชิงซ้อน', level: 'ปานกลาง',
+                question: 'กำหนดให้ $z = \\frac{3 - i}{1 + i}$ จงเขียน $z$ ในรูป $a + bi$ และหาค่าสัมบูรณ์ $|z|$',
+                steps: [
+                    'คูณทั้งเศษและส่วนด้วยสังยุคของตัวส่วนคือ $1 - i$:',
+                    '$z = \\frac{(3 - i)(1 - i)}{(1 + i)(1 - i)} = \\frac{3 - 4i + i^2}{1^2 + 1^2} = \\frac{2 - 4i}{2} = 1 - 2i$',
+                    'หาค่าสัมบูรณ์: $|z| = \\sqrt{1^2 + (-2)^2} = \\sqrt{5}$'
+                ],
+                answer: '$z = 1 - 2i$ และ $|z| = \\sqrt{5}$'
+            },
+            {
+                id: 4, chapter: 1, badge: 'บทที่ 1 จำนวนเชิงซ้อน', level: 'ปานกลาง',
+                question: 'จงหาค่าของ $\\left(\\sqrt{3} + i\\right)^4$ โดยใช้ทฤษฎีบทของเดอมัวฟวร์',
+                steps: [
+                    'เปลี่ยน $z = \\sqrt{3} + i$ เป็นรูปเชิงขั้ว: $r = \\sqrt{(\\sqrt{3})^2 + 1^2} = 2$',
+                    'หา $\\theta$: $\\tan\\theta = \\frac{1}{\\sqrt{3}}$ (Q1) ดังนั้น $\\theta = 30^\\circ$',
+                    'ใช้เดอมัวฟวร์: $z^4 = 2^4(\\cos 120^\\circ + i\\sin 120^\\circ) = 16\\left(-\\frac{1}{2} + \\frac{\\sqrt{3}}{2}i\\right)$'
+                ],
+                answer: '$-8 + 8\\sqrt{3}i$'
+            },
+            {
+                id: 5, chapter: 1, badge: 'บทที่ 1 จำนวนเชิงซ้อน', level: 'ท้าทาย',
+                question: 'จงหาเซตคำตอบของสมการพหุนาม $x^3 - 3x^2 + 4x - 2 = 0$',
+                steps: [
+                    'ทดสอบแทน $x = 1$: $1^3 - 3(1)^2 + 4(1) - 2 = 0$ ดังนั้น $(x - 1)$ เป็นตัวประกอบ',
+                    'หารสังเคราะห์จะได้ $(x - 1)(x^2 - 2x + 2) = 0$',
+                    'แก้สมการ $x^2 - 2x + 2 = 0$ ด้วยสูตร $x = \\frac{2 \\pm \\sqrt{4 - 8}}{2} = \\frac{2 \\pm 2i}{2} = 1 \\pm i$'
+                ],
+                answer: '$\\{1, \\; 1 + i, \\; 1 - i\\}$'
+            },
+            // Chapter 2
+            {
+                id: 6, chapter: 2, badge: 'บทที่ 2 หลักการนับเบื้องต้น', level: 'พื้นฐาน',
+                question: 'ต้องการสร้างจำนวนคู่ 3 หลัก จากเลขโดด $1, 2, 3, 4, 5$ โดยไม่ใช้เลขโดดซ้ำกัน จะสร้างได้กี่จำนวน?',
+                steps: [
+                    'เลือกหลักหน่วยก่อน (ต้องเป็นเลขคู่คือ $2$ หรือ $4$) ได้ $2$ วิธี',
+                    'เลือกหลักร้อย (เหลือ 4 ตัว) ได้ $4$ วิธี และหลักสิบ (เหลือ 3 ตัว) ได้ $3$ วิธี',
+                    'โดยหลักการคูณ สร้างได้ทั้งหมด $2 \\times 4 \\times 3 = 24$ จำนวน'
+                ],
+                answer: '$24$ จำนวน'
+            },
+            {
+                id: 7, chapter: 2, badge: 'บทที่ 2 หลักการนับเบื้องต้น', level: 'พื้นฐาน',
+                question: 'จัดนักเรียน 5 คนยืนเข้าแถวตรง โดยให้นาย A และนาย B ยืนติดกันเสมอ จะจัดได้กี่วิธี?',
+                steps: [
+                    'มัดนาย A และนาย B รวมเป็น 1 ก้อนใหญ่ รวมกับอีก 3 คนเป็น 4 ก้อน',
+                    'เรียง 4 ก้อนได้ $4! = 24$ วิธี และ A, B สลับกันเองในมัดได้ $2! = 2$ วิธี',
+                    'รวมทั้งหมด $= 24 \\times 2 = 48$ วิธี'
+                ],
+                answer: '$48$ วิธี'
+            },
+            {
+                id: 8, chapter: 2, badge: 'บทที่ 2 หลักการนับเบื้องต้น', level: 'ปานกลาง',
+                question: 'จัดนักเรียนชาย 3 คน และนักเรียนหญิง 3 คน นั่งรอบโต๊ะกลม โดยให้ชายและหญิงนั่งสลับกันทีละคน จะจัดได้กี่วิธี?',
+                steps: [
+                    'จัดนักเรียนชาย 3 คนนั่งรอบโต๊ะกลมก่อน ได้ $(3 - 1)! = 2! = 2$ วิธี',
+                    'จะเกิดช่องว่างระหว่างนักเรียนชาย 3 ช่อง นำหญิง 3 คนไปนั่งแทรกได้ $3! = 6$ วิธี',
+                    'จำนวนวิธีทั้งหมด $= 2 \\times 6 = 12$ วิธี'
+                ],
+                answer: '$12$ วิธี'
+            },
+            {
+                id: 9, chapter: 2, badge: 'บทที่ 2 หลักการนับเบื้องต้น', level: 'ปานกลาง',
+                question: 'ต้องการเลือกคณะกรรมการ 4 คน จากผู้ชาย 5 คน และผู้หญิง 4 คน โดยมีผู้หญิงอย่างน้อย 2 คน จะเลือกได้กี่วิธี?',
+                steps: [
+                    'กรณี 1 (หญิง 2, ชาย 2): $\\binom{4}{2}\\binom{5}{2} = 6 \\times 10 = 60$ วิธี',
+                    'กรณี 2 (หญิง 3, ชาย 1): $\\binom{4}{3}\\binom{5}{1} = 4 \\times 5 = 20$ วิธี',
+                    'กรณี 3 (หญิง 4, ชาย 0): $\\binom{4}{4}\\binom{5}{0} = 1 \\times 1 = 1$ วิธี',
+                    'รวมทั้งหมด $= 60 + 20 + 1 = 81$ วิธี'
+                ],
+                answer: '$81$ วิธี'
+            },
+            {
+                id: 10, chapter: 2, badge: 'บทที่ 2 หลักการนับเบื้องต้น', level: 'ท้าทาย',
+                question: 'จงหาพจน์ที่ไม่มี $x$ (พจน์ค่าคงที่) จากการกระจาย $\\left(x + \\frac{2}{x}\\right)^6$',
+                steps: [
+                    'เขียนพจน์ทั่วไป $T_{r+1} = \\binom{6}{r} x^{6-r} \\left(\\frac{2}{x}\\right)^r = \\binom{6}{r} 2^r x^{6-2r}$',
+                    'พจน์ที่ไม่มี $x$ คือเลขชี้กำลังของ $x$ เป็น $0$: $6 - 2r = 0 \\Rightarrow r = 3$',
+                    'แทนค่า $r = 3$: $\\binom{6}{3} 2^3 = 20 \\times 8 = 160$'
+                ],
+                answer: '$160$'
+            },
+            // Chapter 3
+            {
+                id: 11, chapter: 3, badge: 'บทที่ 3 ความน่าจะเป็น', level: 'พื้นฐาน',
+                question: 'โยนเหรียญเที่ยงตรง 3 เหรียญพร้อมกัน 1 ครั้ง จงหาความน่าจะเป็นที่จะออกหัวอย่างน้อย 1 เหรียญ',
+                steps: [
+                    'จำนวนผลลัพธ์ทั้งหมด $n(S) = 2^3 = 8$ วิธี',
+                    'เหตุการณ์ตรงข้าม (ออกก้อยทั้งหมด TTT) มี $1$ วิธี',
+                    'ดังนั้น $P(\\text{หัวอย่างน้อย 1}) = 1 - \\frac{1}{8} = \\frac{7}{8}$'
+                ],
+                answer: '$\\frac{7}{8}$'
+            },
+            {
+                id: 12, chapter: 3, badge: 'บทที่ 3 ความน่าจะเป็น', level: 'พื้นฐาน',
+                question: 'สุ่มหยิบไพ่ 1 ใบจากสำรับ 52 ใบ จงหาความน่าจะเป็นที่จะได้ไพ่หน้าคน (J, Q หรือ K)',
+                steps: [
+                    'ไพ่ 1 สำรับมี $n(S) = 52$ ใบ',
+                    'ไพ่หน้าคนมี 4 ดอก ดอกละ 3 ใบ (J, Q, K) รวม $n(E) = 12$ ใบ',
+                    'ดังนั้น $P(E) = \\frac{12}{52} = \\frac{3}{13}$'
+                ],
+                answer: '$\\frac{3}{13}$'
+            },
+            {
+                id: 13, chapter: 3, badge: 'บทที่ 3 ความน่าจะเป็น', level: 'ปานกลาง',
+                question: 'กล่องใบหนึ่งมีลูกบอลสีแดง 4 ลูก และสีขาว 3 ลูก สุ่มหยิบพร้อมกัน 2 ลูก จงหาความน่าจะเป็นที่ได้ลูกบอลสีเดียวกัน',
+                steps: [
+                    'จำนวนวิธีหยิบทั้งหมด $n(S) = \\binom{7}{2} = 21$ วิธี',
+                    'ได้สีแดงทั้งคู่ $= \\binom{4}{2} = 6$ วิธี, ได้สีขาวทั้งคู่ $= \\binom{3}{2} = 3$ วิธี',
+                    'รวม $n(E) = 9$ วิธี ดังนั้น $P(E) = \\frac{9}{21} = \\frac{3}{7}$'
+                ],
+                answer: '$\\frac{3}{7}$'
+            },
+            {
+                id: 14, chapter: 3, badge: 'บทที่ 3 ความน่าจะเป็น', level: 'ปานกลาง',
+                question: 'ความน่าจะเป็นที่นักเรียนชอบคณิตศาสตร์เท่ากับ $0.6$, ชอบฟิสิกส์เท่ากับ $0.5$ และชอบทั้งสองวิชาเท่ากับ $0.3$ จงหาความน่าจะเป็นที่ไม่ชอบทั้งสองวิชา',
+                steps: [
+                    'หา $P(A \\cup B) = P(A) + P(B) - P(A \\cap B) = 0.6 + 0.5 - 0.3 = 0.8$',
+                    'ความน่าจะเป็นที่ไม่ชอบทั้งสองวิชา $= 1 - P(A \\cup B) = 1 - 0.8 = 0.2$'
+                ],
+                answer: '$0.2$'
+            },
+            {
+                id: 15, chapter: 3, badge: 'บทที่ 3 ความน่าจะเป็น', level: 'ท้าทาย',
+                question: 'ทอดลูกเต๋าเที่ยงตรง 1 ลูก 1 ครั้ง จงหาความน่าจะเป็นที่จะได้แต้มเป็นจำนวนเฉพาะ เมื่อกำหนดให้ว่าแต้มที่ออกเป็นจำนวนคี่',
+                steps: [
+                    'เหตุการณ์ $B$ (แต้มคี่) $= \\{1, 3, 5\\} \\Rightarrow P(B) = \\frac{3}{6}$',
+                    'เหตุการณ์ $A$ (จำนวนเฉพาะ) $= \\{2, 3, 5\\}$ ดังนั้น $A \\cap B = \\{3, 5\\} \\Rightarrow P(A \\cap B) = \\frac{2}{6}$',
+                    'ใช้สูตร $P(A|B) = \\frac{P(A \\cap B)}{P(B)} = \\frac{2/6}{3/6} = \\frac{2}{3}$'
+                ],
+                answer: '$\\frac{2}{3}$'
+            }
+        ];
+
+        // =========================================================
+        // 3. DATA: 15 FINAL QUIZ QUESTIONS (Mixed 3 chapters)
+        // =========================================================
+        const quizData = [
+            { q: 'ค่าของ $i^{102}$ เท่ากับข้อใด?', options: ['$i$', '$-i$', '$1$', '$-1$'], correct: 3, explanation: 'นำ $102 \\div 4$ ได้เศษ $2$ ดังนั้น $i^{102} = i^2 = -1$' },
+            { q: 'สังยุค (Conjugate) ของ $z = -3 + 5i$ คือข้อใด?', options: ['$3 - 5i$', '$-3 - 5i$', '$3 + 5i$', '$5 - 3i$'], correct: 1, explanation: 'สังยุคเปลี่ยนเครื่องหมายเฉพาะหน้า $i$ จึงได้ $-3 - 5i$' },
+            { q: 'ค่าสัมบูรณ์ของ $z = 6 - 8i$ เท่ากับเท่าใด?', options: ['$10$', '$14$', '$100$', '$\\sqrt{14}$'], correct: 0, explanation: '$|z| = \\sqrt{6^2 + (-8)^2} = \\sqrt{36 + 64} = \\sqrt{100} = 10$' },
+            { q: 'ผลลัพธ์ของ $(1 + i)^2$ เท่ากับข้อใด?', options: ['$2$', '$2i$', '$-2i$', '$1 + i$'], correct: 1, explanation: '$(1+i)^2 = 1 + 2i + i^2 = 1 + 2i - 1 = 2i$' },
+            { q: 'ถ้า $z = 2(\\cos 30^\\circ + i\\sin 30^\\circ)$ แล้ว $z^3$ มีค่าเท่ากับข้อใด?', options: ['$6i$', '$8i$', '$-8i$', '$8$'], correct: 1, explanation: 'ใช้เดอมัวฟวร์: $z^3 = 2^3(\\cos 90^\\circ + i\\sin 90^\\circ) = 8(0 + i) = 8i$' },
+            { q: 'ค่าของ $\\frac{7!}{5!2!}$ เท่ากับข้อใด?', options: ['$7$', '$14$', '$21$', '$42$'], correct: 2, explanation: '$\\frac{7 \\times 6 \\times 5!}{5! \\times 2 \\times 1} = \\frac{42}{2} = 21$' },
+            { q: 'มีประตูเข้า-ออกห้องประชุม 5 ประตู ชายคนหนึ่งจะเดินเข้าและออกโดยไม่ใช้ประตูซ้ำเดิมได้กี่วิธี?', options: ['$9$ วิธี', '$20$ วิธี', '$25$ วิธี', '$120$ วิธี'], correct: 1, explanation: 'เข้าได้ $5$ วิธี ออกไม่ซ้ำเดิมได้ $4$ วิธี รวม $5 \\times 4 = 20$ วิธี' },
+            { q: 'จัดคน 5 คนนั่งรอบโต๊ะกลม จะจัดได้ทั้งหมดกี่วิธี?', options: ['$12$ วิธี', '$24$ วิธี', '$60$ วิธี', '$120$ วิธี'], correct: 1, explanation: 'การเรียงเชิงวงกลม 2 มิติ $= (n-1)! = (5-1)! = 4! = 24$ วิธี' },
+            { q: 'ต้องการเลือกตัวแทนนักเรียน 2 คน จากนักเรียน 6 คน จะเลือกได้กี่วิธี?', options: ['$12$ วิธี', '$15$ วิธี', '$30$ วิธี', '$36$ วิธี'], correct: 1, explanation: 'ไม่เน้นลำดับ ใช้จัดหมู่ $\\binom{6}{2} = \\frac{6 \\times 5}{2} = 15$ วิธี' },
+            { q: 'ผลบวกของสัมประสิทธิ์ทวินามทั้งหมดจากการกระจาย $(a+b)^6$ เท่ากับข้อใด?', options: ['$32$', '$64$', '$128$', '$36$'], correct: 1, explanation: 'ผลบวกสัมประสิทธิ์ทวินามคือ $2^n = 2^6 = 64$' },
+            { q: 'โยนเหรียญ 1 เหรียญ และทอดลูกเต๋า 1 ลูกพร้อมกัน จำนวนผลลัพธ์ในปริภูมิตัวอย่าง $n(S)$ คือข้อใด?', options: ['$8$', '$10$', '$12$', '$36$'], correct: 2, explanation: 'ใช้หลักการคูณ $n(S) = 2 \\times 6 = 12$' },
+            { q: 'ทอดลูกเต๋า 1 ลูก ความน่าจะเป็นที่จะได้แต้มมากกว่า 4 เท่ากับข้อใด?', options: ['$\\frac{1}{6}$', '$\\frac{1}{3}$', '$\\frac{1}{2}$', '$\\frac{2}{3}$'], correct: 1, explanation: 'แต้มมากกว่า 4 คือ $\\{5, 6\\}$ มี 2 วิธี ดังนั้น $P(E) = \\frac{2}{6} = \\frac{1}{3}$' },
+            { q: 'ถ้าความน่าจะเป็นที่ฝนจะตกในวันนี้คือ $0.72$ ความน่าจะเป็นที่ฝนจะไม่ตกคือข้อใด?', options: ['$0.18$', '$0.28$', '$0.38$', '$0.72$'], correct: 1, explanation: 'ใช้เหตุการณ์เติมเต็ม $P(A\') = 1 - 0.72 = 0.28$' },
+            { q: 'กำหนดให้ $A$ และ $B$ เป็นเหตุการณ์ที่ไม่เกิดร่วมกัน โดย $P(A) = 0.3$ และ $P(B) = 0.4$ ค่าของ $P(A \\cup B)$ คือข้อใด?', options: ['$0.12$', '$0.58$', '$0.7$', '$0.88$'], correct: 2, explanation: 'ไม่เกิดร่วมกันหมายถึง $P(A \\cap B) = 0$ ดังนั้น $P(A \\cup B) = 0.3 + 0.4 = 0.7$' },
+            { q: 'ถ้า $A$ และ $B$ เป็นเหตุการณ์อิสระต่อกัน โดย $P(A) = 0.5$ และ $P(B) = 0.6$ ค่าของ $P(A \\cap B)$ คือข้อใด?', options: ['$0.1$', '$0.3$', '$0.55$', '$1.1$'], correct: 1, explanation: 'เหตุการณ์อิสระต่อกันจะได้ $P(A \\cap B) = P(A)P(B) = 0.5 \\times 0.6 = 0.3$' }
+        ];
+
+        // =========================================================
+        // 4. DATA: PROJECT 14 VIDEOS (32 EPISODES)
+        // =========================================================
+        const project14Data = [
+            {
+                chapter: 'บทที่ 1 จำนวนเชิงซ้อน',
+                count: '15 ตอน',
+                episodes: [
+                    ['ตอนที่ 1', 'จำนวนเชิงซ้อนและการเท่ากัน', '24:15'],
+                    ['ตอนที่ 2', 'การบวกและการคูณจำนวนเชิงซ้อน', '22:40'],
+                    ['ตอนที่ 3', 'สมบัติเชิงพีชคณิตของจำนวนเชิงซ้อน (1)', '20:10'],
+                    ['ตอนที่ 4', 'สมบัติเชิงพีชคณิตของจำนวนเชิงซ้อน (2)', '21:30'],
+                    ['ตอนที่ 5', 'สังยุคของจำนวนเชิงซ้อน', '19:45'],
+                    ['ตอนที่ 6', 'การหารจำนวนเชิงซ้อน', '23:10'],
+                    ['ตอนที่ 7', 'รากที่สองของจำนวนเชิงซ้อน', '26:05'],
+                    ['ตอนที่ 8', 'กราฟและค่าสัมบูรณ์ของจำนวนเชิงซ้อน', '25:20'],
+                    ['ตอนที่ 9', 'สมบัติของค่าสัมบูรณ์', '21:50'],
+                    ['ตอนที่ 10', 'จำนวนเชิงซ้อนในรูปเชิงขั้ว', '28:15'],
+                    ['ตอนที่ 11', 'การคูณและการหารในรูปเชิงขั้ว', '24:00'],
+                    ['ตอนที่ 12', 'ทฤษฎีบทของเดอมัวฟวร์', '23:30'],
+                    ['ตอนที่ 13', 'รากที่ n ของจำนวนเชิงซ้อน', '29:10'],
+                    ['ตอนที่ 14', 'สมการพหุนามตัวแปรเดียว (1)', '25:45'],
+                    ['ตอนที่ 15', 'สมการพหุนามตัวแปรเดียว (2)', '27:00']
+                ]
+            },
+            {
+                chapter: 'บทที่ 2 หลักการนับเบื้องต้น',
+                count: '11 ตอน',
+                episodes: [
+                    ['ตอนที่ 1', 'หลักการบวกและหลักการคูณ (1)', '22:15'],
+                    ['ตอนที่ 2', 'หลักการบวกและหลักการคูณ (2)', '24:30'],
+                    ['ตอนที่ 3', 'แฟกทอเรียล (n!)', '18:50'],
+                    ['ตอนที่ 4', 'การเรียงสับเปลี่ยนเชิงเส้น (สิ่งของต่างกันทั้งหมด)', '26:10'],
+                    ['ตอนที่ 5', 'โจทย์ปัญหาการเรียงสับเปลี่ยนเชิงเส้น', '25:40'],
+                    ['ตอนที่ 6', 'การเรียงสับเปลี่ยนเชิงเส้น (สิ่งของซ้ำกัน)', '23:20'],
+                    ['ตอนที่ 7', 'การเรียงสับเปลี่ยนเชิงวงกลม (1)', '24:15'],
+                    ['ตอนที่ 8', 'การเรียงสับเปลี่ยนเชิงวงกลม (2)', '22:50'],
+                    ['ตอนที่ 9', 'การจัดหมู่ของสิ่งของที่แตกต่างกันทั้งหมด', '27:10'],
+                    ['ตอนที่ 10', 'โจทย์ปัญหาการจัดหมู่', '26:30'],
+                    ['ตอนที่ 11', 'ทฤษฎีบททวินามและสามเหลี่ยมปาสคาล', '29:45']
+                ]
+            },
+            {
+                chapter: 'บทที่ 3 ความน่าจะเป็น',
+                count: '6 ตอน',
+                episodes: [
+                    ['ตอนที่ 1', 'การทดลองสุ่มและปริภูมิตัวอย่าง', '21:30'],
+                    ['ตอนที่ 2', 'เหตุการณ์และการดำเนินการของเหตุการณ์', '23:15'],
+                    ['ตอนที่ 3', 'ความน่าจะเป็นของเหตุการณ์ (1)', '25:00'],
+                    ['ตอนที่ 4', 'ความน่าจะเป็นของเหตุการณ์ (2)', '26:40'],
+                    ['ตอนที่ 5', 'กฎที่สำคัญบางประการของความน่าจะเป็น (1)', '24:20'],
+                    ['ตอนที่ 6', 'กฎที่สำคัญบางประการของความน่าจะเป็น (2)', '27:15']
+                ]
+            }
+        ];
+
+        // =========================================================
+        // 5. CORE NAVIGATION & KATEX RENDERING
+        // =========================================================
+        function renderMathInPage() {
+            if (typeof renderMathInElement === 'function') {
+                renderMathInElement(document.body, {
+                    delimiters: [
+                        { left: '$$', right: '$$', display: true },
+                        { left: '$', right: '$', display: false }
+                    ],
+                    throwOnError: false
+                });
+            }
+        }
+
+        function navigateTo(viewId) {
+            document.querySelectorAll('.view-section').forEach(sec => sec.classList.remove('active'));
+            const target = document.getElementById(`view-${viewId}`);
+            if (target) target.classList.add('active');
+
+            // Update Desktop Nav active styles
+            document.querySelectorAll('.nav-link').forEach(btn => {
+                if (btn.dataset.nav === viewId) {
+                    btn.className = 'nav-link px-3.5 py-2 rounded-xl font-heading text-sm font-semibold bg-indigo-50 text-indigo-700 transition-all';
+                } else {
+                    btn.className = 'nav-link px-3.5 py-2 rounded-xl font-heading text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-indigo-600 transition-all';
+                }
+            });
+
+            // Update Mobile Nav active styles
+            document.querySelectorAll('.mobile-nav-link').forEach(btn => {
+                if (btn.dataset.nav === viewId) {
+                    btn.className = 'mobile-nav-link w-full text-left block px-4 py-3 rounded-xl font-heading text-sm font-semibold bg-indigo-50 text-indigo-700';
+                } else {
+                    btn.className = 'mobile-nav-link w-full text-left block px-4 py-3 rounded-xl font-heading text-sm font-medium text-slate-600 hover:bg-slate-50';
+                }
+            });
+
+            // Close mobile menu if open
+            const mobileMenu = document.getElementById('mobile-menu');
+            if (mobileMenu && !mobileMenu.classList.contains('hidden')) {
+                toggleMobileMenu();
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            setTimeout(renderMathInPage, 50);
+        }
+
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            const ham = document.getElementById('hamburger-icon');
+            const close = document.getElementById('close-icon');
+            menu.classList.toggle('hidden');
+            ham.classList.toggle('hidden');
+            close.classList.toggle('hidden');
+        }
+
+        // =========================================================
+        // 6. INTERACTIVE LEARN & CHECKPOINT LOGIC (15 Subtopics)
+        // =========================================================
+        const STORAGE_KEY = 'math_m5_checkpoints_v2';
+        let currentChapter = 1;
+        let checkpointState = {};
+
+        function loadCheckpointState() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) checkpointState = JSON.parse(saved);
+            } catch (e) {
+                checkpointState = {};
+            }
+        }
+
+        function saveCheckpointState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(checkpointState));
+            } catch (e) {}
+        }
+
+        function updateProgressUI() {
+            let totalPassed = 0;
+            const totalTopics = 15;
+
+            [1, 2, 3].forEach(chNum => {
+                let chPassed = 0;
+                const topics = learningModulesData[chNum];
+                topics.forEach(topic => {
+                    if (checkpointState[topic.id]?.passed) {
+                        chPassed++;
+                        totalPassed++;
+                    }
+                });
+                const badge = document.getElementById(`badge-ch${chNum}`);
+                if (badge) {
+                    badge.textContent = chPassed === 5 ? '✓ 5/5' : `${chPassed}/5`;
+                    if (chNum === currentChapter) {
+                        badge.className = chPassed === 5
+                            ? 'px-2 py-0.5 rounded-full text-xs bg-emerald-400 text-slate-900 font-bold'
+                            : 'px-2 py-0.5 rounded-full text-xs bg-white/20 text-white';
+                    } else {
+                        badge.className = chPassed === 5
+                            ? 'px-2 py-0.5 rounded-full text-xs bg-emerald-100 text-emerald-700 font-bold'
+                            : 'px-2 py-0.5 rounded-full text-xs bg-slate-100 text-slate-600';
+                    }
+                }
+            });
+
+            const percent = Math.round((totalPassed / totalTopics) * 100);
+            const statusText = document.getElementById('progress-status-text');
+            const barFill = document.getElementById('progress-bar-fill');
+            const homeText = document.getElementById('home-progress-text');
+            const homeBar = document.getElementById('home-progress-bar');
+
+            if (statusText) statusText.textContent = `ผ่านแล้ว ${totalPassed} / ${totalTopics} เช็กพอยต์ (${percent}%)`;
+            if (barFill) barFill.style.width = `${percent}%`;
+            if (homeText) homeText.textContent = `${totalPassed} / ${totalTopics} เช็กพอยต์ (${percent}%)`;
+            if (homeBar) homeBar.style.width = `${percent}%`;
+        }
+
+        function switchChapter(chNum) {
+            currentChapter = chNum;
+            [1, 2, 3].forEach(num => {
+                const tab = document.getElementById(`tab-ch${num}`);
+                if (num === chNum) {
+                    tab.className = 'chapter-tab px-5 py-3 rounded-2xl font-heading font-semibold text-sm bg-indigo-600 text-white shadow-md shadow-indigo-500/20 transition-all flex items-center gap-2';
+                } else {
+                    tab.className = 'chapter-tab px-5 py-3 rounded-2xl font-heading font-semibold text-sm bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition-all flex items-center gap-2';
+                }
+            });
+            renderLearningChapter(chNum);
+            updateProgressUI();
+        }
+
+        function jumpToTopic(topicId) {
+            const el = document.getElementById(`topic-card-${topicId}`);
+            if (el) {
+                el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+
+        function renderLearningChapter(chNum) {
+            const topics = learningModulesData[chNum] || [];
+
+            // Render Quick Jump Pills
+            const pillsWrap = document.getElementById('quick-jump-pills');
+            pillsWrap.innerHTML = `<span class="text-xs font-heading font-semibold text-slate-500 px-2">ข้ามไปหัวข้อ:</span>` + topics.map(t => {
+                const passed = checkpointState[t.id]?.passed;
+                return `
+                    <button onclick="jumpToTopic('${t.id}')" class="px-3 py-1.5 rounded-xl font-heading text-xs font-medium transition-all flex items-center gap-1.5 ${passed ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100' : 'bg-white text-slate-700 border border-slate-200 hover:border-indigo-300 hover:text-indigo-700'}">
+                        ${passed ? '<span>✓</span>' : ''}
+                        <span>${t.shortLabel}</span>
+                    </button>
+                `;
+            }).join('');
+
+            // Render 2-Column Topic Cards
+            const container = document.getElementById('learn-checkpoint-container');
+            const labels = ['ก.', 'ข.', 'ค.', 'ง.'];
+
+            container.innerHTML = topics.map(topic => {
+                const state = checkpointState[topic.id] || { selected: null, checked: false, passed: false };
+
+                return `
+                    <article id="topic-card-${topic.id}" class="scroll-mt-24 bg-white rounded-3xl p-6 sm:p-8 border ${state.passed ? 'border-emerald-200 shadow-emerald-900/5' : 'border-slate-200'} shadow-sm transition-all">
+                        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                            <!-- Left Column: Detailed Content -->
+                            <div class="lg:col-span-7 space-y-4">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <h3 class="font-heading text-xl font-bold text-indigo-700">${topic.title}</h3>
+                                    ${state.passed ? '<span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-emerald-100 text-emerald-700 font-heading text-xs font-bold">✓ ผ่านเช็กพอยต์นี้แล้ว</span>' : ''}
+                                </div>
+
+                                <p class="text-slate-700 text-sm sm:text-base leading-relaxed">${topic.summary}</p>
+
+                                <div class="bg-indigo-50/70 rounded-2xl p-4 border border-indigo-100 text-center text-slate-900">
+                                    ${topic.formula}
+                                </div>
+
+                                ${topic.tableHtml ? topic.tableHtml : ''}
+
+                                <div class="bg-blue-50/60 rounded-2xl p-4 border border-blue-100 text-sm text-slate-700 leading-relaxed">
+                                    ${topic.example}
+                                </div>
+
+                                <div class="bg-amber-50/80 rounded-2xl p-3.5 border border-amber-200/80 text-xs sm:text-sm text-amber-900 leading-relaxed">
+                                    💡 ${topic.caution}
+                                </div>
+
+                                <div class="pt-1 flex flex-wrap items-center gap-2">
+                                    <span class="text-xs font-heading font-semibold text-slate-500">แหล่งอ้างอิง:</span>
+                                    ${topic.refs.map(ref => `
+                                        <a href="${ref.url}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 border border-slate-200 text-xs font-heading font-medium transition-colors">
+                                            <span>${ref.name}</span>
+                                            <span>↗</span>
+                                        </a>
+                                    `).join('')}
+                                </div>
+                            </div>
+
+                            <!-- Right Column: Checkpoint Quiz -->
+                            <div class="lg:col-span-5 bg-slate-50 rounded-2xl p-5 border border-slate-200/80">
+                                <div class="flex items-center justify-between gap-2 mb-3">
+                                    <span class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white font-heading text-xs font-semibold">Checkpoint Quiz</span>
+                                    <span class="text-xs text-slate-500 font-medium">ทดสอบความเข้าใจทันที</span>
+                                </div>
+
+                                <p class="text-slate-800 font-medium text-sm sm:text-base mb-4 leading-relaxed">${topic.quiz.question}</p>
+
+                                <div class="space-y-2.5 mb-4">
+                                    ${topic.quiz.options.map((opt, idx) => {
+                                        let optStyle = 'bg-white border-slate-200 text-slate-700 hover:border-indigo-300 hover:bg-indigo-50/40';
+                                        if (!state.checked && state.selected === idx) {
+                                            optStyle = 'bg-indigo-50 border-indigo-600 text-indigo-800 ring-2 ring-indigo-600/20 font-semibold';
+                                        } else if (state.checked) {
+                                            if (idx === topic.quiz.correct) {
+                                                optStyle = 'bg-emerald-50 border-emerald-500 text-emerald-800 font-semibold';
+                                            } else if (state.selected === idx && idx !== topic.quiz.correct) {
+                                                optStyle = 'bg-rose-50 border-rose-400 text-rose-800';
+                                            } else {
+                                                optStyle = 'bg-white/60 border-slate-100 text-slate-400';
+                                            }
+                                        }
+                                        return `
+                                            <button onclick="selectCheckpointOption('${topic.id}', ${idx})" ${state.checked ? 'disabled' : ''} class="w-full text-left px-3.5 py-2.5 rounded-xl border text-sm transition-all flex items-center gap-2.5 ${optStyle}">
+                                                <span class="font-heading font-bold">${labels[idx]}</span>
+                                                <span>${opt}</span>
+                                            </button>
+                                        `;
+                                    }).join('')}
+                                </div>
+
+                                ${!state.checked ? `
+                                    <button onclick="checkCheckpointAnswer('${topic.id}')" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-heading font-semibold text-sm shadow-sm transition-colors">
+                                        ตรวจคำตอบ
+                                    </button>
+                                    <p id="cp-warn-${topic.id}" class="hidden text-xs text-amber-700 font-medium mt-2 text-center">กรุณาเลือกคำตอบก่อนกดตรวจครับ</p>
+                                ` : `
+                                    <div class="p-3.5 rounded-xl text-xs sm:text-sm leading-relaxed ${state.passed ? 'bg-emerald-50 text-emerald-900 border border-emerald-200' : 'bg-rose-50 text-rose-900 border border-rose-200'}">
+                                        <p class="font-heading font-bold mb-1">${state.passed ? '✓ ถูกต้อง! ปลดล็อกเช็กพอยต์นี้แล้ว' : '✗ ยังไม่ถูกต้อง ลองดูเฉลยแล้วทำใหม่ได้นะ'}</p>
+                                        <p>${topic.quiz.explanation}</p>
+                                    </div>
+                                    ${!state.passed ? `
+                                        <button onclick="retryCheckpoint('${topic.id}')" class="mt-3 w-full py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 font-heading font-semibold text-xs transition-colors">
+                                            ลองทำใหม่อีกครั้ง
+                                        </button>
+                                    ` : ''}
+                                `}
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+
+            renderMathInPage();
+        }
+
+        function selectCheckpointOption(topicId, optIdx) {
+            if (checkpointState[topicId]?.checked) return;
+            checkpointState[topicId] = { selected: optIdx, checked: false, passed: false };
+            renderLearningChapter(currentChapter);
+        }
+
+        function checkCheckpointAnswer(topicId) {
+            const state = checkpointState[topicId];
+            if (!state || state.selected === null || state.selected === undefined) {
+                const warn = document.getElementById(`cp-warn-${topicId}`);
+                if (warn) warn.classList.remove('hidden');
+                return;
+            }
+            const topic = learningModulesData[currentChapter].find(t => t.id === topicId);
+            const isCorrect = state.selected === topic.quiz.correct;
+            checkpointState[topicId] = {
+                selected: state.selected,
+                checked: true,
+                passed: isCorrect
+            };
+            saveCheckpointState();
+            renderLearningChapter(currentChapter);
+            updateProgressUI();
+        }
+
+        function retryCheckpoint(topicId) {
+            checkpointState[topicId] = { selected: null, checked: false, passed: false };
+            saveCheckpointState();
+            renderLearningChapter(currentChapter);
+            updateProgressUI();
+        }
+
+        function resetProgress() {
+            checkpointState = {};
+            saveCheckpointState();
+            renderLearningChapter(currentChapter);
+            updateProgressUI();
+        }
+
+        // =========================================================
+        // 7. EXERCISES RENDER & FILTER (15 Exercises)
+        // =========================================================
+        function filterExercises(filter) {
+            ['all', 1, 2, 3].forEach(key => {
+                const btn = document.getElementById(`ex-filter-${key}`);
+                if (String(key) === String(filter)) {
+                    btn.className = 'ex-filter-btn px-4 py-2 rounded-xl font-heading text-sm font-semibold bg-indigo-600 text-white shadow-sm transition-all';
+                } else {
+                    btn.className = 'ex-filter-btn px-4 py-2 rounded-xl font-heading text-sm font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition-all';
+                }
+            });
+
+            const container = document.getElementById('exercises-list');
+            const filtered = filter === 'all' ? exercisesData : exercisesData.filter(ex => ex.chapter === filter);
+
+            container.innerHTML = filtered.map(ex => {
+                let levelBadge = 'bg-emerald-50 text-emerald-700 border-emerald-200';
+                if (ex.level === 'ปานกลาง') levelBadge = 'bg-amber-50 text-amber-700 border-amber-200';
+                if (ex.level === 'ท้าทาย') levelBadge = 'bg-rose-50 text-rose-700 border-rose-200';
+
+                return `
+                    <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 font-heading text-xs font-semibold">${ex.badge}</span>
+                                <span class="px-2.5 py-0.5 rounded-full border font-heading text-xs font-semibold ${levelBadge}">${ex.level}</span>
+                            </div>
+                            <span class="text-xs font-heading font-semibold text-slate-400">ข้อที่ ${ex.id}</span>
+                        </div>
+                        <p class="text-slate-800 text-base sm:text-lg font-medium leading-relaxed mb-4">${ex.question}</p>
+                        <button onclick="toggleSolution(${ex.id})" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 font-heading text-sm font-semibold transition-colors">
+                            <span>แสดงวิธีทำและเฉลยละเอียด</span>
+                            <svg class="w-4 h-4 transition-transform" id="sol-icon-${ex.id}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                        </button>
+                        <div id="sol-box-${ex.id}" class="hidden mt-4 pt-4 border-t border-slate-100 space-y-2 text-sm text-slate-700">
+                            <p class="font-heading font-semibold text-indigo-700">ขั้นตอนวิธีทำ:</p>
+                            <ol class="list-decimal list-inside space-y-1.5 pl-1">
+                                ${ex.steps.map(step => `<li>${step}</li>`).join('')}
+                            </ol>
+                            <div class="mt-3 inline-block px-4 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 font-semibold">
+                                คำตอบ: ${ex.answer}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            renderMathInPage();
+        }
+
+        function toggleSolution(id) {
+            const box = document.getElementById(`sol-box-${id}`);
+            const icon = document.getElementById(`sol-icon-${id}`);
+            box.classList.toggle('hidden');
+            icon.classList.toggle('rotate-180');
+            if (!box.classList.contains('hidden')) {
+                renderMathInPage();
+            }
+        }
+
+        // =========================================================
+        // 8. INTERACTIVE FINAL QUIZ LOGIC (15 Questions)
+        // =========================================================
+        let userAnswers = {};
+        let quizSubmitted = false;
+
+        function renderQuiz() {
+            const answeredCount = Object.keys(userAnswers).length;
+            const counter = document.getElementById('quiz-counter-badge');
+            if (counter) counter.textContent = `ตอบแล้ว ${answeredCount} / ${quizData.length} ข้อ`;
+
+            const container = document.getElementById('quiz-container');
+            container.innerHTML = quizData.map((item, qIdx) => {
+                const selected = userAnswers[qIdx];
+                return `
+                    <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm">
+                        <div class="flex items-start gap-3 mb-4">
+                            <span class="w-8 h-8 rounded-xl bg-indigo-100 text-indigo-700 font-heading font-bold text-sm flex items-center justify-center shrink-0">${qIdx + 1}</span>
+                            <p class="text-slate-800 font-medium text-base sm:text-lg pt-0.5">${item.q}</p>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pl-0 sm:pl-11">
+                            ${item.options.map((opt, optIdx) => {
+                                let style = 'border-slate-200 bg-slate-50/50 hover:bg-indigo-50/60 hover:border-indigo-300 text-slate-700';
+                                if (!quizSubmitted && selected === optIdx) {
+                                    style = 'border-indigo-600 bg-indigo-50 text-indigo-800 ring-2 ring-indigo-600/20 font-semibold';
+                                } else if (quizSubmitted) {
+                                    if (optIdx === item.correct) {
+                                        style = 'border-emerald-500 bg-emerald-50 text-emerald-800 font-semibold';
+                                    } else if (selected === optIdx && selected !== item.correct) {
+                                        style = 'border-rose-400 bg-rose-50 text-rose-800';
+                                    } else {
+                                        style = 'border-slate-100 bg-slate-50/40 text-slate-400';
+                                    }
+                                }
+                                const label = ['ก.', 'ข.', 'ค.', 'ง.'][optIdx];
+                                return `
+                                    <button onclick="selectAnswer(${qIdx}, ${optIdx})" ${quizSubmitted ? 'disabled' : ''} class="text-left px-4 py-3 rounded-2xl border transition-all flex items-center gap-3 ${style}">
+                                        <span class="font-heading font-bold text-sm">${label}</span>
+                                        <span>${opt}</span>
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+                        ${quizSubmitted ? `
+                            <div class="mt-4 sm:ml-11 p-3.5 rounded-2xl text-sm ${selected === item.correct ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-amber-50 text-amber-900 border border-amber-200'}">
+                                <strong>${selected === item.correct ? '✓ ถูกต้อง!' : '✗ ยังไม่ถูก'}</strong> ${item.explanation}
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }).join('');
+
+            renderMathInPage();
+        }
+
+        function selectAnswer(qIdx, optIdx) {
+            if (quizSubmitted) return;
+            userAnswers[qIdx] = optIdx;
+            document.getElementById('quiz-warning').classList.add('hidden');
+            renderQuiz();
+        }
+
+        function submitQuiz() {
+            const answeredCount = Object.keys(userAnswers).length;
+            if (answeredCount < quizData.length) {
+                const warn = document.getElementById('quiz-warning');
+                document.getElementById('quiz-warning-text').textContent = `คุณตอบไปแล้ว ${answeredCount} จาก ${quizData.length} ข้อ กรุณาตอบให้ครบทุกข้อก่อนส่งคำตอบครับ`;
+                warn.classList.remove('hidden');
+                warn.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                return;
+            }
+
+            quizSubmitted = true;
+            let score = 0;
+            quizData.forEach((item, idx) => {
+                if (userAnswers[idx] === item.correct) score++;
+            });
+
+            document.getElementById('quiz-score-text').textContent = `${score} / ${quizData.length} คะแนน`;
+            let feedback = 'ยอดเยี่ยมมาก! คุณเข้าใจเนื้อหา ม.5 เทอม 2 ครบทั้ง 3 บทอย่างแม่นยำ';
+            if (score < 8) feedback = 'ลองกลับไปทบทวนสรุปเนื้อหาและแบบฝึกหัดอีกครั้งนะ สู้ๆ!';
+            else if (score < 12) feedback = 'ทำได้ดีมาก! ทบทวนข้อที่พลาดอีกนิด รับรองคะแนนเต็มแน่นอน';
+
+            document.getElementById('quiz-feedback-text').textContent = feedback;
+            document.getElementById('quiz-result-banner').classList.remove('hidden');
+            document.getElementById('quiz-submit-wrap').classList.add('hidden');
+            renderQuiz();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function resetQuiz() {
+            userAnswers = {};
+            quizSubmitted = false;
+            document.getElementById('quiz-result-banner').classList.add('hidden');
+            document.getElementById('quiz-warning').classList.add('hidden');
+            document.getElementById('quiz-submit-wrap').classList.remove('hidden');
+            renderQuiz();
+        }
+
+        // =========================================================
+        // 9. RENDER PROJECT 14 MEDIA LIST (32 Episodes)
+        // =========================================================
+        function renderMediaList() {
+            const container = document.getElementById('media-episodes-container');
+            container.innerHTML = project14Data.map(ch => `
+                <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+                    <div class="p-5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                        <h3 class="font-heading font-bold text-slate-800">${ch.chapter}</h3>
+                        <span class="px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-700 font-heading text-xs font-semibold">${ch.count}</span>
+                    </div>
+                    <div class="divide-y divide-slate-100 max-h-[460px] overflow-y-auto p-2">
+                        ${ch.episodes.map(ep => `
+                            <a href="https://proj14.ipst.ac.th/m4-6-math-adv/m5-math-adv-book2/" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between gap-3 p-3 rounded-xl hover:bg-indigo-50/60 transition-colors group">
+                                <div class="flex items-start gap-2.5">
+                                    <span class="w-6 h-6 rounded-lg bg-slate-100 group-hover:bg-indigo-600 group-hover:text-white text-slate-500 flex items-center justify-center shrink-0 mt-0.5 transition-colors">
+                                        <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"/></svg>
+                                    </span>
+                                    <div>
+                                        <span class="block text-xs font-heading font-semibold text-indigo-600">${ep[0]}</span>
+                                        <span class="block text-sm text-slate-700 group-hover:text-slate-900">${ep[1]}</span>
+                                    </div>
+                                </div>
+                                <span class="text-xs font-mono text-slate-400 shrink-0">${ep[2]}</span>
+                            </a>
+                        `).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // =========================================================
+        // 10. INITIALIZATION
+        // =========================================================
+        window.addEventListener('load', () => {
+            loadCheckpointState();
+            navigateTo('home');
+            switchChapter(1);
+            filterExercises('all');
+            renderQuiz();
+            renderMediaList();
+            renderMathInPage();
+        });
+    </script>
+</body>
+</html>
