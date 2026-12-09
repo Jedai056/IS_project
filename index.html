@@ -714,12 +714,26 @@
                         { name: 'สสวท. Project 14', url: 'https://proj14.ipst.ac.th/m4-6-math-adv/m5-math-adv-book2/' },
                         { name: 'RATH Center (PDF)', url: 'https://rathcenter.com/old-web/Sheet/Complx.pdf' }
                     ],
-                    quiz: {
-                        question: 'จงหาค่าของ $i^1 + i^2 + i^3 + \\dots + i^{42}$',
-                        options: ['$0$', '$i$', '$-1 + i$', '$1 - i$'],
-                        correct: 2,
-                        explanation: 'จับกลุ่มทีละ 4 ตัวจะได้ $0$ จนถึง $i^{40}$ จึงเหลือเพียง $i^{41} + i^{42} = i^1 + i^2 = i + (-1) = -1 + i$'
-                    }
+                    quizzes: [
+                        {
+                            question: 'จงหาค่าของ $i^1 + i^2 + i^3 + \\dots + i^{42}$',
+                            options: ['$0$', '$i$', '$-1 + i$', '$1 - i$'],
+                            correct: 2,
+                            explanation: 'จับกลุ่มทีละ 4 ตัวจะได้ $0$ จนถึง $i^{40}$ จึงเหลือเพียง $i^{41} + i^{42} = i^1 + i^2 = i + (-1) = -1 + i$'
+                        },
+                        {
+                            question: 'กำหนดจำนวนเชิงซ้อน $(2x - 1) + (y + 3)i = 5 - 2i$ เมื่อ $x, y \\in \\mathbb{R}$ ค่าของ $x + y$ เท่ากับข้อใด?',
+                            options: ['$-2$', '$1$', '$2$', '$8$'],
+                            correct: 0,
+                            explanation: 'จากสมบัติการเท่ากันของจำนวนเชิงซ้อน จับส่วนจริงเท่ากันได้ $2x - 1 = 5 \\Rightarrow x = 3$ และส่วนจินตภาพเท่ากันได้ $y + 3 = -2 \\Rightarrow y = -5$ ดังนั้น $x + y = 3 + (-5) = -2$'
+                        },
+                        {
+                            question: 'จงหาค่าของ $i^{2025} + i^{2568}$',
+                            options: ['$0$', '$1 + i$', '$1 - i$', '$-1 + i$'],
+                            correct: 1,
+                            explanation: 'ดูเฉพาะ 2 หลักสุดท้ายหารด้วย 4: $25 \\div 4$ เหลือเศษ $1$ จึงได้ $i^{2025} = i$ และ $68 \\div 4$ ลงตัว (เศษ $0$) จึงได้ $i^{2568} = 1$ ดังนั้น $i^{2025} + i^{2568} = i + 1 = 1 + i$'
+                        }
+                    ]
                 },
                 {
                     id: '1-2',
@@ -1347,6 +1361,41 @@
         let currentChapter = 1;
         let checkpointState = {};
 
+        function getTopicQuizzes(topic) {
+            if (Array.isArray(topic.quizzes)) return topic.quizzes;
+            if (Array.isArray(topic.quiz)) return topic.quiz;
+            return topic.quiz ? [topic.quiz] : [];
+        }
+
+        function getTopicCheckpointState(topic) {
+            const quizzes = getTopicQuizzes(topic);
+            const raw = checkpointState[topic.id];
+            let items = [];
+            let activeIdx = 0;
+
+            if (raw && Array.isArray(raw.items)) {
+                activeIdx = typeof raw.activeIdx === 'number' && raw.activeIdx < quizzes.length ? raw.activeIdx : 0;
+                items = quizzes.map((_, idx) => {
+                    const it = raw.items[idx];
+                    return it
+                        ? { selected: it.selected ?? null, checked: Boolean(it.checked), passed: Boolean(it.passed) }
+                        : { selected: null, checked: false, passed: false };
+                });
+            } else if (raw && (raw.selected !== undefined || raw.checked !== undefined || raw.passed !== undefined)) {
+                // Backward-compatible migration from single-question state format
+                items = quizzes.map((_, idx) => idx === 0
+                    ? { selected: raw.selected ?? null, checked: Boolean(raw.checked), passed: Boolean(raw.passed) }
+                    : { selected: null, checked: false, passed: false }
+                );
+            } else {
+                items = quizzes.map(() => ({ selected: null, checked: false, passed: false }));
+            }
+
+            const passedCount = items.filter(it => it.passed).length;
+            const passed = quizzes.length > 0 && passedCount === quizzes.length;
+            return { activeIdx, items, passedCount, passed };
+        }
+
         function loadCheckpointState() {
             try {
                 const saved = localStorage.getItem(STORAGE_KEY);
@@ -1370,7 +1419,7 @@
                 let chPassed = 0;
                 const topics = learningModulesData[chNum];
                 topics.forEach(topic => {
-                    if (checkpointState[topic.id]?.passed) {
+                    if (getTopicCheckpointState(topic).passed) {
                         chPassed++;
                         totalPassed++;
                     }
@@ -1429,7 +1478,8 @@
             // Render Quick Jump Pills
             const pillsWrap = document.getElementById('quick-jump-pills');
             pillsWrap.innerHTML = `<span class="text-xs font-heading font-semibold text-slate-500 px-2">ข้ามไปหัวข้อ:</span>` + topics.map(t => {
-                const passed = checkpointState[t.id]?.passed;
+                const tState = getTopicCheckpointState(t);
+                const passed = tState.passed;
                 return `
                     <button onclick="jumpToTopic('${t.id}')" class="px-3 py-1.5 rounded-xl font-heading text-xs font-medium transition-all flex items-center gap-1.5 ${passed ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100' : 'bg-white text-slate-700 border border-slate-200 hover:border-indigo-300 hover:text-indigo-700'}">
                         ${passed ? '<span>✓</span>' : ''}
@@ -1443,16 +1493,27 @@
             const labels = ['ก.', 'ข.', 'ค.', 'ง.'];
 
             container.innerHTML = topics.map(topic => {
-                const state = checkpointState[topic.id] || { selected: null, checked: false, passed: false };
+                const quizzes = getTopicQuizzes(topic);
+                const topicState = getTopicCheckpointState(topic);
+                const qIdx = topicState.activeIdx;
+                const currentQuiz = quizzes[qIdx];
+                const state = topicState.items[qIdx] || { selected: null, checked: false, passed: false };
+                const isMulti = quizzes.length > 1;
+                const nextUnpassedIdx = topicState.items.findIndex((it, idx) => idx > qIdx && !it.passed);
+                const fallbackUnpassedIdx = nextUnpassedIdx !== -1 ? nextUnpassedIdx : topicState.items.findIndex(it => !it.passed);
 
                 return `
-                    <article id="topic-card-${topic.id}" class="scroll-mt-24 bg-white rounded-3xl p-6 sm:p-8 border ${state.passed ? 'border-emerald-200 shadow-emerald-900/5' : 'border-slate-200'} shadow-sm transition-all">
+                    <article id="topic-card-${topic.id}" class="scroll-mt-24 bg-white rounded-3xl p-6 sm:p-8 border ${topicState.passed ? 'border-emerald-200 shadow-emerald-900/5' : 'border-slate-200'} shadow-sm transition-all">
                         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
                             <!-- Left Column: Detailed Content -->
                             <div class="lg:col-span-7 space-y-4">
                                 <div class="flex flex-wrap items-center justify-between gap-2">
                                     <h3 class="font-heading text-xl font-bold text-indigo-700">${topic.title}</h3>
-                                    ${state.passed ? '<span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-emerald-100 text-emerald-700 font-heading text-xs font-bold">✓ ผ่านเช็กพอยต์นี้แล้ว</span>' : ''}
+                                    ${topicState.passed
+                                        ? `<span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-emerald-100 text-emerald-700 font-heading text-xs font-bold">✓ ผ่านเช็กพอยต์นี้แล้ว${isMulti ? ` (${quizzes.length}/${quizzes.length})` : ''}</span>`
+                                        : (isMulti && topicState.passedCount > 0
+                                            ? `<span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 font-heading text-xs font-semibold">ผ่านแล้ว ${topicState.passedCount}/${quizzes.length} ข้อ</span>`
+                                            : '')}
                                 </div>
 
                                 <p class="text-slate-700 text-sm sm:text-base leading-relaxed">${topic.summary}</p>
@@ -1485,28 +1546,53 @@
                             <!-- Right Column: Checkpoint Quiz -->
                             <div class="lg:col-span-5 bg-slate-50 rounded-2xl p-5 border border-slate-200/80">
                                 <div class="flex items-center justify-between gap-2 mb-3">
-                                    <span class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white font-heading text-xs font-semibold">Checkpoint Quiz</span>
-                                    <span class="text-xs text-slate-500 font-medium">ทดสอบความเข้าใจทันที</span>
+                                    <span class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white font-heading text-xs font-semibold">Checkpoint Quiz${isMulti ? ` • ${quizzes.length} ข้อ` : ''}</span>
+                                    <span class="text-xs text-slate-500 font-medium">${isMulti ? `ผ่านแล้ว ${topicState.passedCount}/${quizzes.length} ข้อ` : 'ทดสอบความเข้าใจทันที'}</span>
                                 </div>
 
-                                <p class="text-slate-800 font-medium text-sm sm:text-base mb-4 leading-relaxed">${topic.quiz.question}</p>
+                                ${isMulti ? `
+                                    <div class="flex flex-wrap gap-1.5 mb-4 pb-3 border-b border-slate-200/80">
+                                        ${quizzes.map((_, idx) => {
+                                            const it = topicState.items[idx];
+                                            const isActive = idx === qIdx;
+                                            let tabCls = 'bg-white text-slate-600 border-slate-200 hover:border-indigo-300 hover:text-indigo-700';
+                                            if (isActive && it.passed) {
+                                                tabCls = 'bg-emerald-600 text-white border-emerald-600 shadow-sm';
+                                            } else if (isActive) {
+                                                tabCls = 'bg-indigo-600 text-white border-indigo-600 shadow-sm';
+                                            } else if (it.passed) {
+                                                tabCls = 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100';
+                                            } else if (it.checked && !it.passed) {
+                                                tabCls = 'bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100';
+                                            }
+                                            return `
+                                                <button onclick="switchCheckpointQuestion('${topic.id}', ${idx})" class="px-3 py-1.5 rounded-xl border font-heading text-xs font-semibold transition-all flex items-center gap-1 ${tabCls}">
+                                                    <span>ข้อที่ ${idx + 1}</span>
+                                                    ${it.passed ? '<span>✓</span>' : (it.checked ? '<span>✗</span>' : '')}
+                                                </button>
+                                            `;
+                                        }).join('')}
+                                    </div>
+                                ` : ''}
+
+                                <p class="text-slate-800 font-medium text-sm sm:text-base mb-4 leading-relaxed">${isMulti ? `<span class="font-heading font-bold text-indigo-600 mr-1">ข้อ ${qIdx + 1}.</span>` : ''}${currentQuiz.question}</p>
 
                                 <div class="space-y-2.5 mb-4">
-                                    ${topic.quiz.options.map((opt, idx) => {
+                                    ${currentQuiz.options.map((opt, idx) => {
                                         let optStyle = 'bg-white border-slate-200 text-slate-700 hover:border-indigo-300 hover:bg-indigo-50/40';
                                         if (!state.checked && state.selected === idx) {
                                             optStyle = 'bg-indigo-50 border-indigo-600 text-indigo-800 ring-2 ring-indigo-600/20 font-semibold';
                                         } else if (state.checked) {
-                                            if (idx === topic.quiz.correct) {
+                                            if (idx === currentQuiz.correct) {
                                                 optStyle = 'bg-emerald-50 border-emerald-500 text-emerald-800 font-semibold';
-                                            } else if (state.selected === idx && idx !== topic.quiz.correct) {
+                                            } else if (state.selected === idx && idx !== currentQuiz.correct) {
                                                 optStyle = 'bg-rose-50 border-rose-400 text-rose-800';
                                             } else {
                                                 optStyle = 'bg-white/60 border-slate-100 text-slate-400';
                                             }
                                         }
                                         return `
-                                            <button onclick="selectCheckpointOption('${topic.id}', ${idx})" ${state.checked ? 'disabled' : ''} class="w-full text-left px-3.5 py-2.5 rounded-xl border text-sm transition-all flex items-center gap-2.5 ${optStyle}">
+                                            <button onclick="selectCheckpointOption('${topic.id}', ${idx}, ${qIdx})" ${state.checked ? 'disabled' : ''} class="w-full text-left px-3.5 py-2.5 rounded-xl border text-sm transition-all flex items-center gap-2.5 ${optStyle}">
                                                 <span class="font-heading font-bold">${labels[idx]}</span>
                                                 <span>${opt}</span>
                                             </button>
@@ -1515,20 +1601,28 @@
                                 </div>
 
                                 ${!state.checked ? `
-                                    <button onclick="checkCheckpointAnswer('${topic.id}')" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-heading font-semibold text-sm shadow-sm transition-colors">
-                                        ตรวจคำตอบ
+                                    <button onclick="checkCheckpointAnswer('${topic.id}', ${qIdx})" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-heading font-semibold text-sm shadow-sm transition-colors">
+                                        ตรวจคำตอบ${isMulti ? `ข้อที่ ${qIdx + 1}` : ''}
                                     </button>
                                     <p id="cp-warn-${topic.id}" class="hidden text-xs text-amber-700 font-medium mt-2 text-center">กรุณาเลือกคำตอบก่อนกดตรวจครับ</p>
                                 ` : `
                                     <div class="p-3.5 rounded-xl text-xs sm:text-sm leading-relaxed ${state.passed ? 'bg-emerald-50 text-emerald-900 border border-emerald-200' : 'bg-rose-50 text-rose-900 border border-rose-200'}">
-                                        <p class="font-heading font-bold mb-1">${state.passed ? '✓ ถูกต้อง! ปลดล็อกเช็กพอยต์นี้แล้ว' : '✗ ยังไม่ถูกต้อง ลองดูเฉลยแล้วทำใหม่ได้นะ'}</p>
-                                        <p>${topic.quiz.explanation}</p>
+                                        <p class="font-heading font-bold mb-1">${state.passed
+                                            ? (topicState.passed
+                                                ? `✓ ถูกต้อง! ${isMulti ? `ผ่านครบทั้ง ${quizzes.length} ข้อ ` : ''}ปลดล็อกเช็กพอยต์นี้แล้ว`
+                                                : `✓ ถูกต้อง! (ผ่านแล้ว ${topicState.passedCount}/${quizzes.length} ข้อ)`)
+                                            : '✗ ยังไม่ถูกต้อง ลองดูเฉลยแล้วทำใหม่ได้นะ'}</p>
+                                        <p>${currentQuiz.explanation}</p>
                                     </div>
                                     ${!state.passed ? `
-                                        <button onclick="retryCheckpoint('${topic.id}')" class="mt-3 w-full py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 font-heading font-semibold text-xs transition-colors">
-                                            ลองทำใหม่อีกครั้ง
+                                        <button onclick="retryCheckpoint('${topic.id}', ${qIdx})" class="mt-3 w-full py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 font-heading font-semibold text-xs transition-colors">
+                                            ลองทำ${isMulti ? 'ข้อนี้' : ''}ใหม่อีกครั้ง
                                         </button>
-                                    ` : ''}
+                                    ` : (isMulti && !topicState.passed && fallbackUnpassedIdx !== -1 ? `
+                                        <button onclick="switchCheckpointQuestion('${topic.id}', ${fallbackUnpassedIdx})" class="mt-3 w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-heading font-semibold text-xs shadow-sm transition-colors">
+                                            ทำข้อถัดไป (ข้อที่ ${fallbackUnpassedIdx + 1}) →
+                                        </button>
+                                    ` : '')}
                                 `}
                             </div>
                         </div>
@@ -1539,33 +1633,85 @@
             renderMathInPage();
         }
 
-        function selectCheckpointOption(topicId, optIdx) {
-            if (checkpointState[topicId]?.checked) return;
-            checkpointState[topicId] = { selected: optIdx, checked: false, passed: false };
+        function findTopicById(topicId) {
+            for (const ch of [1, 2, 3]) {
+                const found = (learningModulesData[ch] || []).find(t => t.id === topicId);
+                if (found) return found;
+            }
+            return null;
+        }
+
+        function switchCheckpointQuestion(topicId, qIdx) {
+            const topic = findTopicById(topicId);
+            if (!topic) return;
+            const topicState = getTopicCheckpointState(topic);
+            topicState.activeIdx = qIdx;
+            checkpointState[topicId] = {
+                activeIdx: topicState.activeIdx,
+                items: topicState.items,
+                passed: topicState.passed
+            };
+            saveCheckpointState();
             renderLearningChapter(currentChapter);
         }
 
-        function checkCheckpointAnswer(topicId) {
-            const state = checkpointState[topicId];
-            if (!state || state.selected === null || state.selected === undefined) {
+        function selectCheckpointOption(topicId, optIdx, qIdx = 0) {
+            const topic = findTopicById(topicId);
+            if (!topic) return;
+            const topicState = getTopicCheckpointState(topic);
+            if (topicState.items[qIdx]?.checked) return;
+            topicState.activeIdx = qIdx;
+            topicState.items[qIdx] = { selected: optIdx, checked: false, passed: false };
+            topicState.passed = topicState.items.every(it => it.passed);
+            checkpointState[topicId] = {
+                activeIdx: topicState.activeIdx,
+                items: topicState.items,
+                passed: topicState.passed
+            };
+            renderLearningChapter(currentChapter);
+        }
+
+        function checkCheckpointAnswer(topicId, qIdx = 0) {
+            const topic = findTopicById(topicId);
+            if (!topic) return;
+            const quizzes = getTopicQuizzes(topic);
+            const topicState = getTopicCheckpointState(topic);
+            const item = topicState.items[qIdx];
+            if (!item || item.selected === null || item.selected === undefined) {
                 const warn = document.getElementById(`cp-warn-${topicId}`);
                 if (warn) warn.classList.remove('hidden');
                 return;
             }
-            const topic = learningModulesData[currentChapter].find(t => t.id === topicId);
-            const isCorrect = state.selected === topic.quiz.correct;
-            checkpointState[topicId] = {
-                selected: state.selected,
+            const isCorrect = item.selected === quizzes[qIdx].correct;
+            topicState.activeIdx = qIdx;
+            topicState.items[qIdx] = {
+                selected: item.selected,
                 checked: true,
                 passed: isCorrect
+            };
+            topicState.passed = topicState.items.every(it => it.passed);
+            checkpointState[topicId] = {
+                activeIdx: topicState.activeIdx,
+                items: topicState.items,
+                passed: topicState.passed
             };
             saveCheckpointState();
             renderLearningChapter(currentChapter);
             updateProgressUI();
         }
 
-        function retryCheckpoint(topicId) {
-            checkpointState[topicId] = { selected: null, checked: false, passed: false };
+        function retryCheckpoint(topicId, qIdx = 0) {
+            const topic = findTopicById(topicId);
+            if (!topic) return;
+            const topicState = getTopicCheckpointState(topic);
+            topicState.activeIdx = qIdx;
+            topicState.items[qIdx] = { selected: null, checked: false, passed: false };
+            topicState.passed = false;
+            checkpointState[topicId] = {
+                activeIdx: topicState.activeIdx,
+                items: topicState.items,
+                passed: false
+            };
             saveCheckpointState();
             renderLearningChapter(currentChapter);
             updateProgressUI();
