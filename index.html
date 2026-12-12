@@ -908,12 +908,26 @@
                         { name: 'Panya Society', url: 'https://panyasociety.com/pages/summary-math-502-complex-number/' },
                         { name: 'OnDemand', url: 'https://www.ondemand.in.th/m5-2-math-formular/' }
                     ],
-                    quiz: {
-                        question: 'กำหนดให้ $z_1 = 2 + 3i$ และ $z_2 = 1 - 2i$ ค่าของ $z_1 \\cdot z_2$ เท่ากับข้อใด?',
-                        options: ['$8 - i$', '$2 - 6i$', '$-4 - i$', '$8 + i$'],
-                        correct: 0,
-                        explanation: '$(2+3i)(1-2i) = 2 - 4i + 3i - 6i^2 = 2 - i - 6(-1) = 2 + 6 - i = 8 - i$'
-                    }
+                    quizzes: [
+                        {
+                            question: 'กำหนดให้ $z_1 = 2 + 3i$ และ $z_2 = 1 - 2i$ ค่าของ $z_1 \\cdot z_2$ เท่ากับข้อใด?',
+                            options: ['$8 - i$', '$2 - 6i$', '$-4 - i$', '$8 + i$'],
+                            correct: 0,
+                            explanation: '$(2+3i)(1-2i) = 2 - 4i + 3i - 6i^2 = 2 - i - 6(-1) = 2 + 6 - i = 8 - i$'
+                        },
+                        {
+                            question: 'กำหนดให้ $z_1 = 4 - 3i$ และ $z_2 = -2 + 5i$ ค่าของ $2z_1 - z_2$ เท่ากับข้อใด?',
+                            options: ['$6 - 11i$', '$6 - i$', '$10 - 11i$', '$10 - i$'],
+                            correct: 2,
+                            explanation: 'คำนวณ $2z_1 - z_2 = 2(4 - 3i) - (-2 + 5i) = (8 - 6i) + (2 - 5i) = (8 + 2) + (-6 - 5)i = 10 - 11i$'
+                        },
+                        {
+                            question: 'อินเวอร์สการคูณ ($z^{-1}$) ของจำนวนเชิงซ้อน $z = 1 - 3i$ คือข้อใด?',
+                            options: ['$\\frac{1}{10} - \\frac{3}{10}i$', '$\\frac{1}{10} + \\frac{3}{10}i$', '$-1 + 3i$', '$-\\frac{1}{8} - \\frac{3}{8}i$'],
+                            correct: 1,
+                            explanation: 'จากสูตร $z^{-1} = \\frac{a - bi}{a^2 + b^2}$ เมื่อ $a = 1, b = -3$ จะได้ $a^2 + b^2 = 1^2 + (-3)^2 = 10$ ดังนั้น $z^{-1} = \\frac{1 + 3i}{10} = \\frac{1}{10} + \\frac{3}{10}i$'
+                        }
+                    ]
                 },
                 {
                     id: '1-3',
@@ -928,12 +942,26 @@
                         { name: 'OnDemand', url: 'https://www.ondemand.in.th/m5-2-math-formular/' },
                         { name: 'Panya Society', url: 'https://panyasociety.com/pages/summary-math-502-complex-number/' }
                     ],
-                    quiz: {
-                        question: 'จงหาค่าของ $\\left|\\frac{(3 + 4i)^2}{1 - 2i}\\right|$',
-                        options: ['$5$', '$5\\sqrt{5}$', '$25$', '$\\sqrt{5}$'],
-                        correct: 1,
-                        explanation: 'ใช้สมบัติค่าสัมบูรณ์: $\\frac{|3+4i|^2}{|1-2i|} = \\frac{5^2}{\\sqrt{1^2+(-2)^2}} = \\frac{25}{\\sqrt{5}} = 5\\sqrt{5}$'
-                    }
+                    quizzes: [
+                        {
+                            question: 'จงหาค่าของ $\\left|\\frac{(3 + 4i)^2}{1 - 2i}\\right|$',
+                            options: ['$5$', '$5\\sqrt{5}$', '$25$', '$\\sqrt{5}$'],
+                            correct: 1,
+                            explanation: 'ใช้สมบัติค่าสัมบูรณ์: $\\frac{|3+4i|^2}{|1-2i|} = \\frac{5^2}{\\sqrt{1^2+(-2)^2}} = \\frac{25}{\\sqrt{5}} = 5\\sqrt{5}$'
+                        },
+                        {
+                            question: 'จงเขียนจำนวนเชิงซ้อน $\\frac{4 + 2i}{1 - i}$ ให้อยู่ในรูป $a + bi$',
+                            options: ['$1 + 3i$', '$3 + i$', '$1 - 3i$', '$2 + 3i$'],
+                            correct: 0,
+                            explanation: 'คูณทั้งเศษและส่วนด้วยสังยุคของตัวส่วนคือ $1 + i$ จะได้ $\\frac{(4+2i)(1+i)}{(1-i)(1+i)} = \\frac{4 + 6i + 2i^2}{1^2 + 1^2} = \\frac{2 + 6i}{2} = 1 + 3i$'
+                        },
+                        {
+                            question: 'กำหนดให้ $z = 3 - 2i$ ค่าของ $z\\bar{z} + \\bar{z}$ เท่ากับข้อใด?',
+                            options: ['$8 + 2i$', '$16 - 2i$', '$16 + 2i$', '$13 + 2i$'],
+                            correct: 2,
+                            explanation: 'จากสมบัติ $z\\bar{z} = |z|^2 = 3^2 + (-2)^2 = 13$ และสังยุค $\\bar{z} = 3 + 2i$ จึงได้ $z\\bar{z} + \\bar{z} = 13 + (3 + 2i) = 16 + 2i$'
+                        }
+                    ]
                 },
                 {
                     id: '1-4',
@@ -961,17 +989,36 @@
                         { name: 'สสวท. Project 14', url: 'https://proj14.ipst.ac.th/m4-6-math-adv/m5-math-adv-book2/' },
                         { name: 'Panya Society', url: 'https://panyasociety.com/pages/summary-math-502-complex-number/' }
                     ],
-                    quiz: {
-                        question: 'รูปเชิงขั้วของจำนวนเชิงซ้อน $z = 1 + \\sqrt{3}i$ ตรงกับข้อใด?',
-                        options: [
-                            '$2(\\cos 30^\\circ + i\\sin 30^\\circ)$',
-                            '$2(\\cos 60^\\circ + i\\sin 60^\\circ)$',
-                            '$2(\\cos 120^\\circ + i\\sin 120^\\circ)$',
-                            '$4(\\cos 60^\\circ + i\\sin 60^\\circ)$'
-                        ],
-                        correct: 1,
-                        explanation: 'หา $r = \\sqrt{1^2 + (\\sqrt{3})^2} = 2$ และ $(1, \\sqrt{3})$ อยู่ใน Q1 มี $\\tan\\theta = \\sqrt{3} \\Rightarrow \\theta = 60^\\circ$'
-                    }
+                    quizzes: [
+                        {
+                            question: 'รูปเชิงขั้วของจำนวนเชิงซ้อน $z = 1 + \\sqrt{3}i$ ตรงกับข้อใด?',
+                            options: [
+                                '$2(\\cos 30^\\circ + i\\sin 30^\\circ)$',
+                                '$2(\\cos 60^\\circ + i\\sin 60^\\circ)$',
+                                '$2(\\cos 120^\\circ + i\\sin 120^\\circ)$',
+                                '$4(\\cos 60^\\circ + i\\sin 60^\\circ)$'
+                            ],
+                            correct: 1,
+                            explanation: 'หา $r = \\sqrt{1^2 + (\\sqrt{3})^2} = 2$ และ $(1, \\sqrt{3})$ อยู่ใน Q1 มี $\\tan\\theta = \\sqrt{3} \\Rightarrow \\theta = 60^\\circ$'
+                        },
+                        {
+                            question: 'จำนวนเชิงซ้อน $z = -\\sqrt{3} - i$ อยู่จตุภาคใดบนระนาบเชิงซ้อน และเขียนในรูปเชิงขั้วได้ตรงกับข้อใด?',
+                            options: [
+                                'Q2 และ $2(\\cos 150^\\circ + i\\sin 150^\\circ)$',
+                                'Q3 และ $2(\\cos 210^\\circ + i\\sin 210^\\circ)$',
+                                'Q3 และ $2(\\cos 240^\\circ + i\\sin 240^\\circ)$',
+                                'Q4 และ $2(\\cos 330^\\circ + i\\sin 330^\\circ)$'
+                            ],
+                            correct: 1,
+                            explanation: 'พิกัด $(-\\sqrt{3}, -1)$ มีเครื่องหมาย $(-, -)$ จึงอยู่ใน Q3 โดยมี $r = \\sqrt{(-\\sqrt{3})^2 + (-1)^2} = 2$ และมุมอ้างอิง $\\alpha = 30^\\circ$ ดังนั้น $\\theta = 180^\\circ + 30^\\circ = 210^\\circ$'
+                        },
+                        {
+                            question: 'กำหนด $z_1 = 8(\\cos 75^\\circ + i\\sin 75^\\circ)$ และ $z_2 = 2(\\cos 15^\\circ + i\\sin 15^\\circ)$ ค่าของ $\\frac{z_1}{z_2}$ ในรูป $a + bi$ เท่ากับข้อใด?',
+                            options: ['$2 + 2\\sqrt{3}i$', '$2\\sqrt{3} + 2i$', '$4i$', '$4 + 4\\sqrt{3}i$'],
+                            correct: 0,
+                            explanation: 'ใช้สูตรการหารในรูปเชิงขั้ว: $\\frac{z_1}{z_2} = \\frac{8}{2}(\\cos(75^\\circ - 15^\\circ) + i\\sin(75^\\circ - 15^\\circ)) = 4(\\cos 60^\\circ + i\\sin 60^\\circ) = 4\\left(\\frac{1}{2} + \\frac{\\sqrt{3}}{2}i\\right) = 2 + 2\\sqrt{3}i$'
+                        }
+                    ]
                 },
                 {
                     id: '1-5',
@@ -986,12 +1033,31 @@
                         { name: 'สสวท. Project 14', url: 'https://proj14.ipst.ac.th/m4-6-math-adv/m5-math-adv-book2/' },
                         { name: 'RATH Center (PDF)', url: 'https://rathcenter.com/old-web/Sheet/Complx.pdf' }
                     ],
-                    quiz: {
-                        question: 'ถ้าสมการพหุนามที่มีสัมประสิทธิ์เป็นจำนวนจริง มี $2 - 3i$ เป็นคำตอบหนึ่ง แล้วคำตอบอีกตัวหนึ่งที่ต้องมีเสมอคือข้อใด?',
-                        options: ['$-2 + 3i$', '$-2 - 3i$', '$2 + 3i$', '$3 - 2i$'],
-                        correct: 2,
-                        explanation: 'ตามสมบัติรากสังยุคของสมการพหุนามสัมประสิทธิ์จำนวนจริง ถ้า $a+bi$ เป็นรากแล้ว $\\bar{z} = a-bi$ ต้องเป็นรากด้วย ดังนั้นสังยุคของ $2-3i$ คือ $2+3i$'
-                    }
+                    quizzes: [
+                        {
+                            question: 'ถ้าสมการพหุนามที่มีสัมประสิทธิ์เป็นจำนวนจริง มี $2 - 3i$ เป็นคำตอบหนึ่ง แล้วคำตอบอีกตัวหนึ่งที่ต้องมีเสมอคือข้อใด?',
+                            options: ['$-2 + 3i$', '$-2 - 3i$', '$2 + 3i$', '$3 - 2i$'],
+                            correct: 2,
+                            explanation: 'ตามสมบัติรากสังยุคของสมการพหุนามสัมประสิทธิ์จำนวนจริง ถ้า $a+bi$ เป็นรากแล้ว $\\bar{z} = a-bi$ ต้องเป็นรากด้วย ดังนั้นสังยุคของ $2-3i$ คือ $2+3i$'
+                        },
+                        {
+                            question: 'กำหนดให้ $z = \\sqrt{2}(\\cos 30^\\circ + i\\sin 30^\\circ)$ ค่าของ $z^6$ เท่ากับข้อใด?',
+                            options: ['$-8$', '$8$', '$-8i$', '$-64$'],
+                            correct: 0,
+                            explanation: 'จากทฤษฎีบทของเดอมัวฟวร์ $z^6 = (\\sqrt{2})^6(\\cos(6 \\times 30^\\circ) + i\\sin(6 \\times 30^\\circ)) = 8(\\cos 180^\\circ + i\\sin 180^\\circ) = 8(-1 + 0i) = -8$'
+                        },
+                        {
+                            question: 'ข้อใดเป็นรากที่ 3 ตัวหนึ่งของจำนวนเชิงซ้อน $z = 27(\\cos 90^\\circ + i\\sin 90^\\circ)$?',
+                            options: [
+                                '$9(\\cos 30^\\circ + i\\sin 30^\\circ)$',
+                                '$3(\\cos 90^\\circ + i\\sin 90^\\circ)$',
+                                '$3(\\cos 60^\\circ + i\\sin 60^\\circ)$',
+                                '$3(\\cos 30^\\circ + i\\sin 30^\\circ)$'
+                            ],
+                            correct: 3,
+                            explanation: 'ขนาดของรากที่ 3 คือ $\\sqrt[3]{27} = 3$ และมุมเมื่อ $k = 0$ คือ $\\frac{90^\\circ + 360^\\circ(0)}{3} = 30^\\circ$ จึงได้รากตัวแรกคือ $3(\\cos 30^\\circ + i\\sin 30^\\circ)$'
+                        }
+                    ]
                 }
             ],
             2: [
