@@ -58,6 +58,138 @@
             animation: floatDelayed 6s ease-in-out infinite;
             animation-delay: 1s;
         }
+        @keyframes mathDriftA {
+            0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+            33% { transform: translate3d(14px, -18px, 0) rotate(6deg); }
+            66% { transform: translate3d(-10px, -8px, 0) rotate(-5deg); }
+        }
+        @keyframes mathDriftB {
+            0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+            40% { transform: translate3d(-15px, -22px, 0) rotate(-7deg); }
+            75% { transform: translate3d(11px, -10px, 0) rotate(5deg); }
+        }
+        @keyframes mathDriftC {
+            0%, 100% { transform: translate3d(0, 0, 0) scale(1) rotate(0deg); }
+            50% { transform: translate3d(10px, -24px, 0) scale(1.07) rotate(6deg); }
+        }
+        @keyframes ambientOrb {
+            0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+            50% { transform: translate3d(18px, -14px, 0) scale(1.1); }
+        }
+        .hero-math-symbol {
+            position: absolute;
+            pointer-events: none;
+            user-select: none;
+            font-family: 'Kanit', serif;
+            font-weight: 700;
+            will-change: transform;
+        }
+        .drift-a { animation: mathDriftA 11s ease-in-out infinite; }
+        .drift-b { animation: mathDriftB 14s ease-in-out infinite; }
+        .drift-c { animation: mathDriftC 16s ease-in-out infinite; }
+        .animate-orb { animation: ambientOrb 12s ease-in-out infinite; }
+
+        /* Scroll Reveal */
+        .reveal-on-scroll {
+            opacity: 1;
+            transform: translate3d(0, 0, 0) scale(1);
+            transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms),
+                        transform 0.55s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms),
+                        box-shadow 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+                        border-color 0.32s ease;
+        }
+        .reveal-on-scroll:not(.is-visible) {
+            opacity: 0;
+            transform: translate3d(0, 26px, 0) scale(0.985);
+        }
+        .reveal-on-scroll.reveal-settled {
+            --reveal-delay: 0ms !important;
+            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+                        box-shadow 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+                        border-color 0.3s ease;
+        }
+
+        /* Dimensional Card Hover Spotlight & Elevation */
+        .fx-card {
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+                        box-shadow 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+                        border-color 0.3s ease;
+        }
+        .fx-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(
+                440px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+                rgba(99, 102, 241, 0.09),
+                transparent 60%
+            );
+            opacity: 0;
+            transition: opacity 0.35s ease;
+            pointer-events: none;
+            z-index: 0;
+            border-radius: inherit;
+        }
+        .fx-card:hover {
+            transform: translate3d(0, -5px, 0);
+            box-shadow: 0 20px 38px -12px rgba(79, 70, 229, 0.15),
+                        0 8px 18px -6px rgba(15, 23, 42, 0.06);
+        }
+        .fx-card:hover::before {
+            opacity: 1;
+        }
+        .fx-card > * {
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Button Sheen & Tactile Lift */
+        .fx-btn {
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+                        box-shadow 0.25s ease,
+                        background-color 0.25s ease;
+        }
+        .fx-btn::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -110%;
+            width: 65%;
+            height: 100%;
+            background: linear-gradient(
+                110deg,
+                transparent 0%,
+                rgba(255, 255, 255, 0.3) 50%,
+                transparent 100%
+            );
+            transform: skewX(-20deg);
+            transition: left 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+            pointer-events: none;
+        }
+        .fx-btn:hover::after {
+            left: 145%;
+        }
+        .fx-btn:hover {
+            transform: translate3d(0, -2px, 0);
+        }
+        .fx-btn:active {
+            transform: translate3d(0, 0, 0) scale(0.97);
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .hero-math-symbol, .animate-float, .animate-float-delayed, .animate-orb {
+                animation: none !important;
+            }
+            .reveal-on-scroll, .reveal-on-scroll:not(.is-visible) {
+                opacity: 1 !important;
+                transform: none !important;
+                transition: none !important;
+            }
+        }
         .view-section {
             display: none;
             animation: fadeIn 0.3s ease-out forwards;
@@ -133,8 +265,22 @@
         <section id="view-home" class="view-section active">
             <!-- Hero Section -->
             <div class="relative overflow-hidden bg-gradient-to-br from-sky-50 via-white to-indigo-50/80 border-b border-slate-200/60">
-                <div class="absolute -top-24 -right-24 w-96 h-96 bg-blue-200/30 rounded-full blur-3xl pointer-events-none"></div>
-                <div class="absolute -bottom-24 -left-24 w-80 h-80 bg-indigo-200/30 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="animate-orb absolute -top-24 -right-24 w-96 h-96 bg-blue-200/35 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="animate-orb absolute -bottom-24 -left-24 w-80 h-80 bg-indigo-200/35 rounded-full blur-3xl pointer-events-none" style="animation-delay: -5s;"></div>
+
+                <!-- Floating Math Symbols Background Layer -->
+                <div class="absolute inset-0 overflow-hidden pointer-events-none select-none z-0" aria-hidden="true">
+                    <span class="hero-math-symbol drift-a text-4xl sm:text-5xl text-indigo-500/15" style="top: 10%; left: 4%; animation-delay: -1s;">π</span>
+                    <span class="hero-math-symbol drift-b text-3xl sm:text-4xl text-blue-600/15" style="top: 16%; left: 44%; animation-delay: -4s;">∑</span>
+                    <span class="hero-math-symbol drift-c text-xl sm:text-2xl text-violet-600/15" style="top: 74%; left: 6%; animation-delay: -2.5s;">i² = −1</span>
+                    <span class="hero-math-symbol drift-b text-2xl sm:text-3xl text-indigo-600/15" style="top: 82%; left: 38%; animation-delay: -7s;">n!</span>
+                    <span class="hero-math-symbol drift-a text-lg sm:text-2xl text-sky-600/15" style="top: 12%; right: 8%; animation-delay: -3s;">C(n,r)</span>
+                    <span class="hero-math-symbol drift-c text-2xl sm:text-3xl text-indigo-500/15" style="top: 48%; left: 2%; animation-delay: -6s;">√x</span>
+                    <span class="hero-math-symbol drift-a text-lg sm:text-xl text-blue-500/15" style="top: 64%; left: 48%; animation-delay: -8s;">P(A|B)</span>
+                    <span class="hero-math-symbol drift-b text-2xl sm:text-4xl text-violet-500/15" style="bottom: 10%; right: 6%; animation-delay: -5s;">∞</span>
+                    <span class="hero-math-symbol drift-c text-base sm:text-xl text-indigo-600/10" style="top: 28%; left: 24%; animation-delay: -9s;">z = a + bi</span>
+                    <span class="hero-math-symbol drift-a text-xl sm:text-2xl text-sky-500/15" style="bottom: 18%; right: 44%; animation-delay: -11s;">cis θ</span>
+                </div>
 
                 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 lg:py-20 relative z-10">
                     <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
@@ -177,13 +323,13 @@
                             </div>
 
                             <div class="pt-1 flex flex-wrap justify-center lg:justify-start gap-4">
-                                <button onclick="navigateTo('content')" class="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-heading font-semibold text-base shadow-lg shadow-indigo-500/30 hover:shadow-indigo-500/40 hover:-translate-y-0.5 transition-all">
+                                <button onclick="navigateTo('content')" class="fx-btn inline-flex items-center gap-2.5 px-7 py-3.5 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-heading font-semibold text-base shadow-lg shadow-indigo-500/30 hover:shadow-indigo-500/45 transition-all">
                                     <span>เริ่มเรียนรู้กันเลย</span>
                                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
                                     </svg>
                                 </button>
-                                <button onclick="navigateTo('quiz')" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-white text-indigo-700 border border-indigo-200 font-heading font-semibold text-base hover:bg-indigo-50 transition-all shadow-sm">
+                                <button onclick="navigateTo('quiz')" class="fx-btn inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-white text-indigo-700 border border-indigo-200 font-heading font-semibold text-base hover:bg-indigo-50 hover:border-indigo-300 transition-all shadow-sm">
                                     <span>ทำแบบทดสอบรวม 15 ข้อ</span>
                                 </button>
                             </div>
@@ -267,8 +413,8 @@
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                     <!-- Card 1: เนื้อหา & ทดสอบ -->
-                    <button onclick="navigateTo('content')" class="group text-left bg-white rounded-3xl p-7 border border-slate-200/80 shadow-sm hover:shadow-xl hover:shadow-blue-900/5 hover:border-blue-300 hover:-translate-y-1 transition-all duration-300">
-                        <div class="w-14 h-14 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center mb-5 group-hover:bg-blue-600 group-hover:text-white transition-colors">
+                    <button onclick="navigateTo('content')" class="fx-card reveal-on-scroll group text-left bg-white rounded-3xl p-7 border border-slate-200/80 shadow-sm hover:border-blue-300">
+                        <div class="w-14 h-14 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center mb-5 group-hover:bg-blue-600 group-hover:text-white group-hover:scale-110 transition-all duration-300">
                             <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
                         </div>
                         <h3 class="font-heading text-xl font-bold text-slate-800 group-hover:text-blue-600 transition-colors">เนื้อหา & ทดสอบระหว่างเรียน</h3>
@@ -276,8 +422,8 @@
                     </button>
 
                     <!-- Card 2: แบบฝึกหัด -->
-                    <button onclick="navigateTo('exercises')" class="group text-left bg-white rounded-3xl p-7 border border-slate-200/80 shadow-sm hover:shadow-xl hover:shadow-indigo-900/5 hover:border-indigo-300 hover:-translate-y-1 transition-all duration-300">
-                        <div class="w-14 h-14 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mb-5 group-hover:bg-indigo-600 group-hover:text-white transition-colors">
+                    <button onclick="navigateTo('exercises')" class="fx-card reveal-on-scroll group text-left bg-white rounded-3xl p-7 border border-slate-200/80 shadow-sm hover:border-indigo-300">
+                        <div class="w-14 h-14 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mb-5 group-hover:bg-indigo-600 group-hover:text-white group-hover:scale-110 transition-all duration-300">
                             <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
                         </div>
                         <h3 class="font-heading text-xl font-bold text-slate-800 group-hover:text-indigo-600 transition-colors">แบบฝึกหัด (15 ข้อ)</h3>
@@ -285,8 +431,8 @@
                     </button>
 
                     <!-- Card 3: แบบทดสอบรวม -->
-                    <button onclick="navigateTo('quiz')" class="group text-left bg-white rounded-3xl p-7 border border-slate-200/80 shadow-sm hover:shadow-xl hover:shadow-sky-900/5 hover:border-sky-300 hover:-translate-y-1 transition-all duration-300">
-                        <div class="w-14 h-14 rounded-2xl bg-sky-50 text-sky-600 flex items-center justify-center mb-5 group-hover:bg-sky-600 group-hover:text-white transition-colors">
+                    <button onclick="navigateTo('quiz')" class="fx-card reveal-on-scroll group text-left bg-white rounded-3xl p-7 border border-slate-200/80 shadow-sm hover:border-sky-300">
+                        <div class="w-14 h-14 rounded-2xl bg-sky-50 text-sky-600 flex items-center justify-center mb-5 group-hover:bg-sky-600 group-hover:text-white group-hover:scale-110 transition-all duration-300">
                             <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                         </div>
                         <h3 class="font-heading text-xl font-bold text-slate-800 group-hover:text-sky-600 transition-colors">แบบทดสอบรวม (15 ข้อ)</h3>
@@ -294,8 +440,8 @@
                     </button>
 
                     <!-- Card 4: สื่อการสอน & อ้างอิง -->
-                    <button onclick="navigateTo('media')" class="group text-left bg-white rounded-3xl p-7 border border-slate-200/80 shadow-sm hover:shadow-xl hover:shadow-violet-900/5 hover:border-violet-300 hover:-translate-y-1 transition-all duration-300">
-                        <div class="w-14 h-14 rounded-2xl bg-violet-50 text-violet-600 flex items-center justify-center mb-5 group-hover:bg-violet-600 group-hover:text-white transition-colors">
+                    <button onclick="navigateTo('media')" class="fx-card reveal-on-scroll group text-left bg-white rounded-3xl p-7 border border-slate-200/80 shadow-sm hover:border-violet-300">
+                        <div class="w-14 h-14 rounded-2xl bg-violet-50 text-violet-600 flex items-center justify-center mb-5 group-hover:bg-violet-600 group-hover:text-white group-hover:scale-110 transition-all duration-300">
                             <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                         </div>
                         <h3 class="font-heading text-xl font-bold text-slate-800 group-hover:text-violet-600 transition-colors">สื่อการสอน & แหล่งอ้างอิง</h3>
@@ -303,8 +449,8 @@
                     </button>
 
                     <!-- Card 5: เทคนิค & เคล็ดลับ -->
-                    <button onclick="navigateTo('tips')" class="group text-left bg-white rounded-3xl p-7 border border-slate-200/80 shadow-sm hover:shadow-xl hover:shadow-amber-900/5 hover:border-amber-300 hover:-translate-y-1 transition-all duration-300">
-                        <div class="w-14 h-14 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center mb-5 group-hover:bg-amber-500 group-hover:text-white transition-colors">
+                    <button onclick="navigateTo('tips')" class="fx-card reveal-on-scroll group text-left bg-white rounded-3xl p-7 border border-slate-200/80 shadow-sm hover:border-amber-300">
+                        <div class="w-14 h-14 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center mb-5 group-hover:bg-amber-500 group-hover:text-white group-hover:scale-110 transition-all duration-300">
                             <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
                         </div>
                         <h3 class="font-heading text-xl font-bold text-slate-800 group-hover:text-amber-600 transition-colors">เทคนิค & เคล็ดลับ (Cheat Sheet)</h3>
@@ -312,8 +458,8 @@
                     </button>
 
                     <!-- Card 6: เกี่ยวกับเรา -->
-                    <button onclick="navigateTo('about')" class="group text-left bg-white rounded-3xl p-7 border border-slate-200/80 shadow-sm hover:shadow-xl hover:shadow-teal-900/5 hover:border-teal-300 hover:-translate-y-1 transition-all duration-300">
-                        <div class="w-14 h-14 rounded-2xl bg-teal-50 text-teal-600 flex items-center justify-center mb-5 group-hover:bg-teal-600 group-hover:text-white transition-colors">
+                    <button onclick="navigateTo('about')" class="fx-card reveal-on-scroll group text-left bg-white rounded-3xl p-7 border border-slate-200/80 shadow-sm hover:border-teal-300">
+                        <div class="w-14 h-14 rounded-2xl bg-teal-50 text-teal-600 flex items-center justify-center mb-5 group-hover:bg-teal-600 group-hover:text-white group-hover:scale-110 transition-all duration-300">
                             <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
                         </div>
                         <h3 class="font-heading text-xl font-bold text-slate-800 group-hover:text-teal-600 transition-colors">เกี่ยวกับเรา</h3>
@@ -437,7 +583,7 @@
             <div id="quiz-container" class="space-y-6"></div>
 
             <div id="quiz-submit-wrap" class="mt-8 text-center">
-                <button onclick="submitQuiz()" class="px-8 py-4 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-heading font-semibold text-base shadow-lg shadow-indigo-500/25 hover:shadow-indigo-500/40 hover:-translate-y-0.5 transition-all">
+                <button onclick="submitQuiz()" class="fx-btn px-8 py-4 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-heading font-semibold text-base shadow-lg shadow-indigo-500/25 hover:shadow-indigo-500/40 transition-all">
                     ส่งคำตอบและตรวจคะแนน
                 </button>
             </div>
@@ -453,7 +599,7 @@
                     <h2 class="font-heading text-3xl font-bold text-slate-900">สื่อการสอน & แหล่งอ้างอิง</h2>
                     <p class="text-slate-600 mt-1">รายการวิดีโอ สสวท. Project 14 ครบทั้ง 3 บท พร้อมลิงก์แหล่งเรียนรู้ภาษาไทยที่น่าเชื่อถือ</p>
                 </div>
-                <a href="https://proj14.ipst.ac.th/m4-6-math-adv/m5-math-adv-book2/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-heading font-semibold text-sm shadow-md transition-colors self-start md:self-auto">
+                <a href="https://proj14.ipst.ac.th/m4-6-math-adv/m5-math-adv-book2/" target="_blank" rel="noopener noreferrer" class="fx-btn inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-heading font-semibold text-sm shadow-md transition-colors self-start md:self-auto">
                     <span>เปิดดูวิดีโอที่เว็บ Project 14</span>
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
                 </a>
@@ -463,7 +609,7 @@
             <div class="mb-10">
                 <h3 class="font-heading text-xl font-bold text-slate-800 mb-4">แหล่งอ้างอิงและเว็บไซต์แนะนำสำหรับทบทวนเพิ่มเติม</h3>
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-                    <a href="https://proj14.ipst.ac.th/m4-6-math-adv/m5-math-adv-book2/" target="_blank" rel="noopener noreferrer" class="group bg-white rounded-2xl p-5 border border-slate-200 hover:border-blue-400 hover:shadow-md transition-all flex flex-col justify-between">
+                    <a href="https://proj14.ipst.ac.th/m4-6-math-adv/m5-math-adv-book2/" target="_blank" rel="noopener noreferrer" class="fx-card reveal-on-scroll group bg-white rounded-2xl p-5 border border-slate-200 hover:border-blue-400 flex flex-col justify-between">
                         <div>
                             <span class="inline-block px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 font-heading text-xs font-semibold mb-2">หลักสูตรแกนกลาง</span>
                             <h4 class="font-heading font-bold text-slate-800 group-hover:text-blue-600 transition-colors">สสวท. Project 14 (ม.5 เล่ม 2)</h4>
@@ -472,7 +618,7 @@
                         <span class="text-xs font-heading font-semibold text-blue-600 mt-4 inline-flex items-center gap-1">เยี่ยมชมเว็บไซต์ ↗</span>
                     </a>
 
-                    <a href="https://panyasociety.com/pages/summary-math-502-complex-number/" target="_blank" rel="noopener noreferrer" class="group bg-white rounded-2xl p-5 border border-slate-200 hover:border-indigo-400 hover:shadow-md transition-all flex flex-col justify-between">
+                    <a href="https://panyasociety.com/pages/summary-math-502-complex-number/" target="_blank" rel="noopener noreferrer" class="fx-card reveal-on-scroll group bg-white rounded-2xl p-5 border border-slate-200 hover:border-indigo-400 flex flex-col justify-between">
                         <div>
                             <span class="inline-block px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 font-heading text-xs font-semibold mb-2">สรุปบทที่ 1</span>
                             <h4 class="font-heading font-bold text-slate-800 group-hover:text-indigo-600 transition-colors">Panya Society — จำนวนเชิงซ้อน</h4>
@@ -481,7 +627,7 @@
                         <span class="text-xs font-heading font-semibold text-indigo-600 mt-4 inline-flex items-center gap-1">เยี่ยมชมเว็บไซต์ ↗</span>
                     </a>
 
-                    <a href="https://panyasociety.com/pages/summary-math-502-counting/" target="_blank" rel="noopener noreferrer" class="group bg-white rounded-2xl p-5 border border-slate-200 hover:border-indigo-400 hover:shadow-md transition-all flex flex-col justify-between">
+                    <a href="https://panyasociety.com/pages/summary-math-502-counting/" target="_blank" rel="noopener noreferrer" class="fx-card reveal-on-scroll group bg-white rounded-2xl p-5 border border-slate-200 hover:border-indigo-400 flex flex-col justify-between">
                         <div>
                             <span class="inline-block px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 font-heading text-xs font-semibold mb-2">สรุปบทที่ 2</span>
                             <h4 class="font-heading font-bold text-slate-800 group-hover:text-indigo-600 transition-colors">Panya Society — หลักการนับเบื้องต้น</h4>
@@ -490,7 +636,7 @@
                         <span class="text-xs font-heading font-semibold text-indigo-600 mt-4 inline-flex items-center gap-1">เยี่ยมชมเว็บไซต์ ↗</span>
                     </a>
 
-                    <a href="https://www.ondemand.in.th/m5-2-math-formular/" target="_blank" rel="noopener noreferrer" class="group bg-white rounded-2xl p-5 border border-slate-200 hover:border-sky-400 hover:shadow-md transition-all flex flex-col justify-between">
+                    <a href="https://www.ondemand.in.th/m5-2-math-formular/" target="_blank" rel="noopener noreferrer" class="fx-card reveal-on-scroll group bg-white rounded-2xl p-5 border border-slate-200 hover:border-sky-400 flex flex-col justify-between">
                         <div>
                             <span class="inline-block px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 font-heading text-xs font-semibold mb-2">รวมสูตรและเทคนิค</span>
                             <h4 class="font-heading font-bold text-slate-800 group-hover:text-sky-600 transition-colors">OnDemand — รวมสูตรคณิต ม.5 เทอม 2</h4>
@@ -499,7 +645,7 @@
                         <span class="text-xs font-heading font-semibold text-sky-600 mt-4 inline-flex items-center gap-1">เยี่ยมชมเว็บไซต์ ↗</span>
                     </a>
 
-                    <a href="https://rathcenter.com/old-web/Sheet/Complx.pdf" target="_blank" rel="noopener noreferrer" class="group bg-white rounded-2xl p-5 border border-slate-200 hover:border-violet-400 hover:shadow-md transition-all flex flex-col justify-between">
+                    <a href="https://rathcenter.com/old-web/Sheet/Complx.pdf" target="_blank" rel="noopener noreferrer" class="fx-card reveal-on-scroll group bg-white rounded-2xl p-5 border border-slate-200 hover:border-violet-400 flex flex-col justify-between">
                         <div>
                             <span class="inline-block px-2.5 py-1 rounded-lg bg-violet-50 text-violet-700 font-heading text-xs font-semibold mb-2">เอกสาร PDF</span>
                             <h4 class="font-heading font-bold text-slate-800 group-hover:text-violet-600 transition-colors">RATH Center — ชีทสรุปจำนวนเชิงซ้อน</h4>
@@ -508,7 +654,7 @@
                         <span class="text-xs font-heading font-semibold text-violet-600 mt-4 inline-flex items-center gap-1">เปิดเอกสาร PDF ↗</span>
                     </a>
 
-                    <a href="https://www.webythebrain.com/article/probability-m5" target="_blank" rel="noopener noreferrer" class="group bg-white rounded-2xl p-5 border border-slate-200 hover:border-teal-400 hover:shadow-md transition-all flex flex-col justify-between">
+                    <a href="https://www.webythebrain.com/article/probability-m5" target="_blank" rel="noopener noreferrer" class="fx-card reveal-on-scroll group bg-white rounded-2xl p-5 border border-slate-200 hover:border-teal-400 flex flex-col justify-between">
                         <div>
                             <span class="inline-block px-2.5 py-1 rounded-lg bg-teal-50 text-teal-700 font-heading text-xs font-semibold mb-2">สรุปบทที่ 2-3</span>
                             <h4 class="font-heading font-bold text-slate-800 group-hover:text-teal-600 transition-colors">WE BY THE BRAIN — ความน่าจะเป็น ม.5</h4>
@@ -535,7 +681,7 @@
             </div>
 
             <!-- Formula Cheat Sheet Box -->
-            <div class="bg-gradient-to-br from-slate-900 to-indigo-950 text-white rounded-3xl p-6 sm:p-8 mb-8 shadow-xl">
+            <div class="reveal-on-scroll bg-gradient-to-br from-slate-900 to-indigo-950 text-white rounded-3xl p-6 sm:p-8 mb-8 shadow-xl">
                 <div class="flex items-center gap-3 mb-5">
                     <div class="w-10 h-10 rounded-xl bg-indigo-500/30 border border-indigo-400/40 flex items-center justify-center text-indigo-200 font-heading font-bold">★</div>
                     <div>
@@ -573,7 +719,7 @@
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <!-- Tip 1 -->
-                <div class="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200 shadow-sm">
+                <div class="fx-card reveal-on-scroll bg-white rounded-3xl p-6 sm:p-7 border border-slate-200 shadow-sm hover:border-blue-300">
                     <div class="inline-flex items-center gap-2 px-3 py-1 rounded-xl bg-blue-50 text-blue-700 font-heading text-xs font-bold mb-3">เทคนิคที่ 1 • จำนวนเชิงซ้อน</div>
                     <h3 class="font-heading text-xl font-bold text-slate-800 mb-3">วงจรหาร 4 ของ $i^n$ และสูตรลัด $(1\pm i)^2$</h3>
                     <p class="text-sm text-slate-700 leading-relaxed mb-3">
@@ -587,7 +733,7 @@
                 </div>
 
                 <!-- Tip 2 -->
-                <div class="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200 shadow-sm">
+                <div class="fx-card reveal-on-scroll bg-white rounded-3xl p-6 sm:p-7 border border-slate-200 shadow-sm hover:border-indigo-300">
                     <div class="inline-flex items-center gap-2 px-3 py-1 rounded-xl bg-indigo-50 text-indigo-700 font-heading text-xs font-bold mb-3">เทคนิคที่ 2 • หลักการนับ</div>
                     <h3 class="font-heading text-xl font-bold text-slate-800 mb-3">แยกให้ออก: เรียงสับเปลี่ยน ($P$) vs จัดหมู่ ($C$)</h3>
                     <div class="overflow-x-auto">
@@ -616,7 +762,7 @@
                 </div>
 
                 <!-- Tip 3 -->
-                <div class="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200 shadow-sm">
+                <div class="fx-card reveal-on-scroll bg-white rounded-3xl p-6 sm:p-7 border border-slate-200 shadow-sm hover:border-amber-300">
                     <div class="inline-flex items-center gap-2 px-3 py-1 rounded-xl bg-amber-50 text-amber-700 font-heading text-xs font-bold mb-3">เทคนิคที่ 3 • หลักการนับ</div>
                     <h3 class="font-heading text-xl font-bold text-slate-800 mb-3">เทคนิค "มัดรวม" และ "แทรกช่อง"</h3>
                     <ul class="text-sm text-slate-700 space-y-2.5 leading-relaxed">
@@ -626,7 +772,7 @@
                 </div>
 
                 <!-- Tip 4 -->
-                <div class="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200 shadow-sm">
+                <div class="fx-card reveal-on-scroll bg-white rounded-3xl p-6 sm:p-7 border border-slate-200 shadow-sm hover:border-teal-300">
                     <div class="inline-flex items-center gap-2 px-3 py-1 rounded-xl bg-teal-50 text-teal-700 font-heading text-xs font-bold mb-3">เทคนิคที่ 4 • ความน่าจะเป็น</div>
                     <h3 class="font-heading text-xl font-bold text-slate-800 mb-3">เจอคำว่า "อย่างน้อย 1" ให้คิดแบบตรงข้าม!</h3>
                     <p class="text-sm text-slate-700 leading-relaxed mb-3">
@@ -643,7 +789,7 @@
              VIEW 7: ABOUT US (เกี่ยวกับเรา)
         ========================================================== -->
         <section id="view-about" class="view-section max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-            <div class="bg-white rounded-3xl p-8 sm:p-10 border border-slate-200 shadow-sm space-y-8">
+            <div class="fx-card reveal-on-scroll bg-white rounded-3xl p-8 sm:p-10 border border-slate-200 shadow-sm space-y-8">
                 <div class="text-center border-b border-slate-100 pb-6">
                     <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white flex items-center justify-center font-heading font-bold text-3xl shadow-md mb-4">
                         ∑
@@ -1312,8 +1458,60 @@
         ];
 
         // =========================================================
-        // 5. CORE NAVIGATION & KATEX RENDERING
+        // 5. CORE NAVIGATION, SCROLL REVEAL & KATEX RENDERING
         // =========================================================
+        let revealObserver = null;
+
+        function ensureRevealObserver() {
+            if (revealObserver || typeof IntersectionObserver === 'undefined') return;
+            revealObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        const el = entry.target;
+                        el.classList.add('is-visible');
+                        revealObserver.unobserve(el);
+                        const delay = parseInt(el.dataset.revealDelay || '0', 10);
+                        setTimeout(() => {
+                            el.classList.add('reveal-settled');
+                        }, 580 + delay);
+                    }
+                });
+            }, { threshold: 0.08, rootMargin: '0px 0px -30px 0px' });
+        }
+
+        function refreshScrollReveal(scopeEl = document, resetVisible = false) {
+            const items = scopeEl.querySelectorAll('.reveal-on-scroll');
+            if (!items.length) return;
+
+            if (typeof IntersectionObserver === 'undefined') {
+                items.forEach(el => el.classList.add('is-visible', 'reveal-settled'));
+                return;
+            }
+
+            ensureRevealObserver();
+            items.forEach((el, idx) => {
+                if (resetVisible) {
+                    el.classList.remove('is-visible', 'reveal-settled');
+                }
+                if (!el.classList.contains('is-visible')) {
+                    const staggerMs = Math.min((idx % 6) * 65, 325);
+                    el.style.setProperty('--reveal-delay', `${staggerMs}ms`);
+                    el.dataset.revealDelay = String(staggerMs);
+                    revealObserver.observe(el);
+                }
+            });
+        }
+
+        function initCardSpotlight() {
+            document.addEventListener('pointermove', (e) => {
+                const card = e.target.closest('.fx-card');
+                if (!card) return;
+                const rect = card.getBoundingClientRect();
+                card.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
+                card.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
+            }, { passive: true });
+        }
+
         function renderMathInPage() {
             if (typeof renderMathInElement === 'function') {
                 renderMathInElement(document.body, {
@@ -1329,7 +1527,10 @@
         function navigateTo(viewId) {
             document.querySelectorAll('.view-section').forEach(sec => sec.classList.remove('active'));
             const target = document.getElementById(`view-${viewId}`);
-            if (target) target.classList.add('active');
+            if (target) {
+                target.classList.add('active');
+                refreshScrollReveal(target, true);
+            }
 
             // Update Desktop Nav active styles
             document.querySelectorAll('.nav-link').forEach(btn => {
@@ -1475,7 +1676,7 @@
                     tab.className = 'chapter-tab px-5 py-3 rounded-2xl font-heading font-semibold text-sm bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition-all flex items-center gap-2';
                 }
             });
-            renderLearningChapter(chNum);
+            renderLearningChapter(chNum, true);
             updateProgressUI();
         }
 
@@ -1486,7 +1687,7 @@
             }
         }
 
-        function renderLearningChapter(chNum) {
+        function renderLearningChapter(chNum, animate = false) {
             const topics = learningModulesData[chNum] || [];
 
             // Render Quick Jump Pills
@@ -1516,8 +1717,10 @@
                 const nextUnpassedIdx = topicState.items.findIndex((it, idx) => idx > qIdx && !it.passed);
                 const fallbackUnpassedIdx = nextUnpassedIdx !== -1 ? nextUnpassedIdx : topicState.items.findIndex(it => !it.passed);
 
+                const revealCls = animate ? 'reveal-on-scroll' : 'reveal-on-scroll is-visible reveal-settled';
+
                 return `
-                    <article id="topic-card-${topic.id}" class="scroll-mt-24 bg-white rounded-3xl p-6 sm:p-8 border ${topicState.passed ? 'border-emerald-200 shadow-emerald-900/5' : 'border-slate-200'} shadow-sm transition-all">
+                    <article id="topic-card-${topic.id}" class="fx-card ${revealCls} scroll-mt-24 bg-white rounded-3xl p-6 sm:p-8 border ${topicState.passed ? 'border-emerald-200 shadow-emerald-900/5' : 'border-slate-200 hover:border-indigo-200'} shadow-sm">
                         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
                             <!-- Left Column: Detailed Content -->
                             <div class="lg:col-span-7 space-y-4">
@@ -1615,7 +1818,7 @@
                                 </div>
 
                                 ${!state.checked ? `
-                                    <button onclick="checkCheckpointAnswer('${topic.id}', ${qIdx})" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-heading font-semibold text-sm shadow-sm transition-colors">
+                                    <button onclick="checkCheckpointAnswer('${topic.id}', ${qIdx})" class="fx-btn w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-heading font-semibold text-sm shadow-sm transition-colors">
                                         ตรวจคำตอบ${isMulti ? `ข้อที่ ${qIdx + 1}` : ''}
                                     </button>
                                     <p id="cp-warn-${topic.id}" class="hidden text-xs text-amber-700 font-medium mt-2 text-center">กรุณาเลือกคำตอบก่อนกดตรวจครับ</p>
@@ -1629,11 +1832,11 @@
                                         <p>${currentQuiz.explanation}</p>
                                     </div>
                                     ${!state.passed ? `
-                                        <button onclick="retryCheckpoint('${topic.id}', ${qIdx})" class="mt-3 w-full py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 font-heading font-semibold text-xs transition-colors">
+                                        <button onclick="retryCheckpoint('${topic.id}', ${qIdx})" class="fx-btn mt-3 w-full py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 font-heading font-semibold text-xs transition-colors">
                                             ลองทำ${isMulti ? 'ข้อนี้' : ''}ใหม่อีกครั้ง
                                         </button>
                                     ` : (isMulti && !topicState.passed && fallbackUnpassedIdx !== -1 ? `
-                                        <button onclick="switchCheckpointQuestion('${topic.id}', ${fallbackUnpassedIdx})" class="mt-3 w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-heading font-semibold text-xs shadow-sm transition-colors">
+                                        <button onclick="switchCheckpointQuestion('${topic.id}', ${fallbackUnpassedIdx})" class="fx-btn mt-3 w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-heading font-semibold text-xs shadow-sm transition-colors">
                                             ทำข้อถัดไป (ข้อที่ ${fallbackUnpassedIdx + 1}) →
                                         </button>
                                     ` : '')}
@@ -1644,6 +1847,7 @@
                 `;
             }).join('');
 
+            if (animate) refreshScrollReveal(container);
             renderMathInPage();
         }
 
@@ -1760,7 +1964,7 @@
                 if (ex.level === 'ท้าทาย') levelBadge = 'bg-rose-50 text-rose-700 border-rose-200';
 
                 return `
-                    <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm">
+                    <div class="fx-card reveal-on-scroll bg-white rounded-3xl p-6 border border-slate-200 hover:border-indigo-200 shadow-sm">
                         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
                             <div class="flex flex-wrap items-center gap-2">
                                 <span class="px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 font-heading text-xs font-semibold">${ex.badge}</span>
@@ -1769,7 +1973,7 @@
                             <span class="text-xs font-heading font-semibold text-slate-400">ข้อที่ ${ex.id}</span>
                         </div>
                         <p class="text-slate-800 text-base sm:text-lg font-medium leading-relaxed mb-4">${ex.question}</p>
-                        <button onclick="toggleSolution(${ex.id})" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 font-heading text-sm font-semibold transition-colors">
+                        <button onclick="toggleSolution(${ex.id})" class="fx-btn inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 font-heading text-sm font-semibold transition-colors">
                             <span>แสดงวิธีทำและเฉลยละเอียด</span>
                             <svg class="w-4 h-4 transition-transform" id="sol-icon-${ex.id}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
                         </button>
@@ -1786,6 +1990,7 @@
                 `;
             }).join('');
 
+            refreshScrollReveal(container);
             renderMathInPage();
         }
 
@@ -1805,16 +2010,17 @@
         let userAnswers = {};
         let quizSubmitted = false;
 
-        function renderQuiz() {
+        function renderQuiz(animate = false) {
             const answeredCount = Object.keys(userAnswers).length;
             const counter = document.getElementById('quiz-counter-badge');
             if (counter) counter.textContent = `ตอบแล้ว ${answeredCount} / ${quizData.length} ข้อ`;
 
             const container = document.getElementById('quiz-container');
+            const revealCls = animate ? 'reveal-on-scroll' : 'reveal-on-scroll is-visible reveal-settled';
             container.innerHTML = quizData.map((item, qIdx) => {
                 const selected = userAnswers[qIdx];
                 return `
-                    <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm">
+                    <div class="fx-card ${revealCls} bg-white rounded-3xl p-6 border border-slate-200 hover:border-indigo-200 shadow-sm">
                         <div class="flex items-start gap-3 mb-4">
                             <span class="w-8 h-8 rounded-xl bg-indigo-100 text-indigo-700 font-heading font-bold text-sm flex items-center justify-center shrink-0">${qIdx + 1}</span>
                             <p class="text-slate-800 font-medium text-base sm:text-lg pt-0.5">${item.q}</p>
@@ -1851,6 +2057,7 @@
                 `;
             }).join('');
 
+            if (animate) refreshScrollReveal(container);
             renderMathInPage();
         }
 
@@ -1895,7 +2102,7 @@
             document.getElementById('quiz-result-banner').classList.add('hidden');
             document.getElementById('quiz-warning').classList.add('hidden');
             document.getElementById('quiz-submit-wrap').classList.remove('hidden');
-            renderQuiz();
+            renderQuiz(true);
         }
 
         // =========================================================
@@ -1904,7 +2111,7 @@
         function renderMediaList() {
             const container = document.getElementById('media-episodes-container');
             container.innerHTML = project14Data.map(ch => `
-                <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+                <div class="fx-card reveal-on-scroll bg-white rounded-3xl border border-slate-200 hover:border-indigo-200 shadow-sm overflow-hidden flex flex-col">
                     <div class="p-5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
                         <h3 class="font-heading font-bold text-slate-800">${ch.chapter}</h3>
                         <span class="px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-700 font-heading text-xs font-semibold">${ch.count}</span>
@@ -1927,6 +2134,7 @@
                     </div>
                 </div>
             `).join('');
+            refreshScrollReveal(container);
         }
 
         // =========================================================
@@ -1984,12 +2192,13 @@
         // 11. INITIALIZATION
         // =========================================================
         window.addEventListener('load', () => {
+            initCardSpotlight();
             loadCheckpointState();
-            navigateTo('home');
             switchChapter(1);
             filterExercises('all');
-            renderQuiz();
+            renderQuiz(true);
             renderMediaList();
+            navigateTo('home');
             renderMathInPage();
             initVisitorCounter();
         });
